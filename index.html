@@ -97,7 +97,7 @@ textarea{width:100%;min-height:90px;font:14px monospace;border-radius:12px;borde
 const ST=window.ST||[];
 const V=[],G=[];
 const X=[];
-ST.forEach((s,si)=>{s.v.forEach((p,i)=>V.push({id:'v'+si+'-'+i,f:p[0],d:p[1],st:si}));if(s.g)s.g.q.forEach((p,i)=>G.push({id:'g'+si+'-'+i,q:p[0],a:p[1],o:p[2],st:si}));(s.x||[]).forEach((p,i)=>X.push({id:'s'+si+'-'+i,d:p[0],f:p[1],st:si}))});
+ST.forEach((s,si)=>{s.v.forEach((p,i)=>V.push({id:'v'+si+'-'+i,f:p[0],d:p[1],st:si}));if(s.g)s.g.q.forEach((p,i)=>G.push({id:'g'+si+'-'+i,q:p[0],a:p[1],o:p[2],st:si}));(s.sx||[]).forEach((p,i)=>X.push({id:'s'+si+'-'+i,d:p[0],f:p[1],st:si}))});
 const ALL=V.concat(G,X);
 
 /* ---------- Speicher ---------- */
@@ -239,7 +239,7 @@ function station(){
 const s=ST[cur],i=cur;
 const M=[['cards','Karteikarten','Wörter ansehen, umdrehen, anhören'],['quiz','Quiz','Wähle die richtige Übersetzung'],['type','Schreiben','Tippe das französische Wort, mit Akzenten'],['pairs','Paare finden','Verbinde Französisch und Deutsch']];
 if(s.g)M.push(['gram','Grammatik',s.g.n]);
-if(s.x&&s.x.length)M.push(['sent','Sätze',canDict()?'Übersetzen und Hördiktat':'Ganze Sätze übersetzen']);
+if(s.sx&&s.sx.length)M.push(['sent','Sätze',canDict()?'Übersetzen und Hördiktat':'Ganze Sätze übersetzen']);
 return topbar()+`<div class="wrap"><button class="btn ghost" data-a="home">← Zur Karte</button>
 <div class="row" style="margin-top:16px"><div><small class="mute">Station ${i+1} · ${esc(s.c)}</small><h1>${esc(s.t)}</h1><p class="mute" style="margin:4px 0 0">${esc(s.s)}</p></div>${starsHtml(S.stars[i]||0)}</div>
 <div class="modes">${M.map(m=>`<button class="mode" data-a="play" data-m="${m[0]}"><b>${m[1]}</b><span class="mute">${esc(m[2])}</span></button>`).join('')}</div>
