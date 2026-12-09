@@ -92,7 +92,7 @@ textarea{width:100%;min-height:90px;font:14px monospace;border-radius:12px;borde
 <div id="app"><p style="padding:20px">Lädt …</p></div>
 <script>
 {
-/* ---------- Inhalte (Startpaket; wird an das Schulbuch angepasst) ---------- */
+/* ---------- Inhalte (aus content.js) ---------- */
 const ST=window.ST||[];
 const V=[],G=[];
 ST.forEach((s,si)=>{s.v.forEach((p,i)=>V.push({id:'v'+si+'-'+i,f:p[0],d:p[1],st:si}));if(s.g)s.g.q.forEach((p,i)=>G.push({id:'g'+si+'-'+i,q:p[0],a:p[1],o:p[2],st:si}))});
@@ -103,7 +103,10 @@ const blank=()=>({name:'',xp:0,streak:0,last:'',box:{},stars:{},badges:{},acc:0,
 let S=blank(),canStore=true;
 try{localStorage.setItem('voyage-test','1');localStorage.removeItem('voyage-test')}catch(e){canStore=false}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+/* Inhaltsversion: bei neuem Lernstoff Wort-/Stern-Stand zurücksetzen, XP/Serie/Abzeichen bleiben */
+const CV=window.CV||'';function mig(){if((S.cv||'')!==CV){S.box={};S.stars={};S.gram={};S.cv=CV}}
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+mig();
 /* ---------- Online-Sicherung (nur wenn config.js + fb.js vorhanden) ---------- */
 let CLOUD=(window.FB_CONFIG&&window.FB_CONFIG.apiKey)?window.FB_CONFIG:null,cloudDown=false;
 let uid=null,email='',authReady=!CLOUD,sync='',syncAt=null,syncT=null,loginMsg='';
@@ -117,7 +120,7 @@ const authErr=c=>/invalid-credential|wrong-password|user-not-found|invalid-email
 function cloudStart(){if(!CLOUD||cloudStart.done)return;cloudStart.done=true;try{FB.init(CLOUD);FB.onUser(async u=>{
  if(u){uid=u.uid;email=u.email||'';sync='busy';
   if(S.owner&&S.owner!==uid)S=blank();
-  try{const d=await FB.load(uid);if(d&&d.s){const r=JSON.parse(d.s);if(!S.owner||(r.upd||0)>=(S.upd||0))S=Object.assign(blank(),r)}
+  try{const d=await FB.load(uid);if(d&&d.s){const r=JSON.parse(d.s);if(!S.owner||(r.upd||0)>=(S.upd||0))S=Object.assign(blank(),r)}mig();
    S.owner=uid;seenNow();save();authReady=true;render()}
   catch(e){S.owner=S.owner||uid;store();sync='err';authReady=true;render()}}
  else{uid=null;authReady=true;render()}})}catch(e){cloudFail()}}
@@ -216,7 +219,7 @@ return topbar()+`<div class="wrap"><button class="btn ghost" data-a="home">← Z
 function mcFromV(v,pool){const fr=Math.random()<.5;const others=shuf(pool.filter(o=>o.id!==v.id&&(fr?o.d:o.f)!==(fr?v.d:v.f))).slice(0,3);
 return{type:'mc',item:v,prompt:fr?v.f:v.d,sub:fr?'Was heißt das auf Deutsch?':'Was heißt das auf Französisch?',fr,answer:fr?v.d:v.f,opts:shuf([v,...others].map(o=>fr?o.d:o.f)),say:v.f}}
 function typeFromV(v){return{type:'type',item:v,prompt:v.d,sub:'Schreibe auf Französisch:',answer:v.f,say:v.f}}
-function fromG(g){const s=ST[g.st].g;return g.o?{type:'mc',item:g,prompt:g.q,sub:s.h,answer:g.a,opts:g.o,say:g.q.replace(/\s*\(.*$/,'').replace('___',g.a)}:{type:'type',item:g,prompt:g.q,sub:s.h,answer:g.a,say:g.a}}
+function fromG(g){const s=ST[g.st].g;return g.o?{type:'mc',item:g,prompt:g.q,sub:s.h,answer:g.a,opts:shuf(g.o),say:g.q.replace(/\s*\(.*$/,'').replace('___',g.a)}:{type:'type',item:g,prompt:g.q,sub:s.h,answer:g.a,say:g.a}}
 function weighted(list,n){const w=list.map(v=>({v,k:Math.random()*(1+(S.box[v.id]===undefined?2:Math.max(0,4-S.box[v.id])))}));return w.sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.v)}
 function start(m){
 const sv=V.filter(v=>v.st===cur);let qs=[];
@@ -339,7 +342,7 @@ else if(a==='pwreset'){const em=$('#le').value.trim();if(!em)return toast('Bitte
 else if(a==='rename'){S.name='';save();render()}
 else if(a==='export'){S.bak=today();save();const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));let t=$('#imp');if(!t){render();t=$('#imp')}t.value=code;
 try{navigator.clipboard.writeText(code).then(()=>toast('Code kopiert!'),()=>{t.select();toast('Code markiert – bitte kopieren.')})}catch(err){t.select();toast('Code markiert – bitte kopieren.')}}
-else if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(typeof o.xp!=='number')throw 0;S=Object.assign(blank(),o);save();render();toast('Fortschritt geladen!')}catch(err){toast('Dieser Code funktioniert leider nicht.')}}});
+else if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(typeof o.xp!=='number')throw 0;S=Object.assign(blank(),o);mig();save();render();toast('Fortschritt geladen!')}catch(err){toast('Dieser Code funktioniert leider nicht.')}}});
 app.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-a]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 if(e.key==='Enter'&&R&&R.ans&&e.target.id!=='ti'&&!e.target.closest('button')){next()}});
 render();
