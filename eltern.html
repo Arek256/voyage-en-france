@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eltern-Übersicht</title>
+<meta name="robots" content="noindex">
+<script src="content.js"></script>
+<script src="config.js"></script>
+<script type="module" src="fb.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f4f6ff;--card:#fff;--ink:#141833;--mute:#5a6088;--blue:#2340d8;--blue2:#dfe5ff;--red:#ff5a4e;--yel:#ffcf33;--ok:#17a865;--line:#d9def5}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1233;--card:#18204f;--ink:#eef0ff;--mute:#a9b0dc;--blue2:#26307a;--line:#2c3570}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:ui-rounded,system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(26px,4vw,36px)}h2{font-size:21px;margin-bottom:10px}
+.top{background:var(--blue);color:#fff;padding:14px max(4vw,14px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 48px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.k{background:var(--card);border-radius:16px;padding:14px}.k b{display:block;font-size:26px}.k span{color:var(--mute);font-size:14px}
+.mute{color:var(--mute)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:800;min-height:44px}
+.btn{background:var(--blue);color:#fff}.ghost{background:rgba(255,255,255,.2);color:#fff}
+input{width:100%;font:600 18px inherit;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal div{border-radius:10px;padding:6px;text-align:center;font-size:13px;min-height:54px;background:var(--blue2)}
+.cal div b{display:block;font-size:15px}
+.cal .wd{background:none;min-height:0;font-weight:800;color:var(--mute)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.bar{height:10px;background:var(--blue2);border-radius:9px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ok)}
+.err{background:rgba(255,90,78,.18);border-radius:12px;padding:12px;margin-top:12px;font-weight:700}
+ul{margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="top"><b style="font-size:20px">Voyage en France · Eltern-Übersicht</b><span id="who"></span></div>
+<div class="wrap" id="app"><p>Lädt …</p></div>
+<script>
+{
+const ST=window.ST||[],app=document.getElementById('app'),who=document.getElementById('who');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV=[0,100,250,500,900,1400,2000,2800,3800,5000,6500],TT=['Débutante','Petite curieuse','Voyageuse','Exploratrice','Bonne élève','Super élève','Experte','As du français','Championne','Star de Paris','Légende'];
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=ts=>{if(!ts)return 'noch nie';const m=Math.round((Date.now()-ts)/60000);if(m<2)return 'gerade eben';if(m<60)return 'vor '+m+' Minuten';const h=Math.round(m/60);if(h<24)return 'vor '+h+' Stunden';const d=Math.round(h/24);return d===1?'gestern':'vor '+d+' Tagen'};
+const when=ts=>ts?new Date(ts).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+let msg='';
+function loginView(){app.innerHTML=`<div class="card" style="max-width:480px;margin:8vh auto 0"><h1>Anmelden</h1><p class="mute">Mit deinem Eltern-Zugang (nicht mit Lilianas).</p>
+<form id="lf"><input type="email" id="le" autocomplete="username" placeholder="E-Mail"><input type="password" id="lp" autocomplete="current-password" placeholder="Passwort">
+${msg?`<div class="err">${esc(msg)}</div>`:''}<p><button class="btn" type="submit">Anmelden</button></p></form></div>`;who.textContent=''}
+function child(d){
+let S={};try{S=JSON.parse(d.s)}catch(e){}
+const xp=S.xp||0;let l=0;while(l<LV.length-1&&xp>=LV[l+1])l++;
+const box=S.box||{},days=S.days||{},devs=S.devs||{};
+const t=new Date(),t0=dstr(t),y=new Date();y.setDate(y.getDate()-1);
+const streak=(S.last===t0||S.last===dstr(y))?S.streak||0:0;
+let cells=[],week=0,act7=0;const start=new Date();start.setDate(start.getDate()-27);const off=(start.getDay()+6)%7;
+for(let i=0;i<off;i++)cells.push('<div style="background:none"></div>');
+for(let i=0;i<28;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dstr(d),v=days[k]||0;if(i>=21){week+=v;if(v)act7++}
+const a=v?Math.min(1,.25+v/150):0;cells.push(`<div style="${v?`background:rgba(23,168,101,${a});color:${a>.6?'#fff':'inherit'}`:''}${k===t0?';outline:2px solid var(--blue)':''}" title="${k}"><span>${d.getDate()}.${d.getMonth()+1}.</span><b>${v?v+' XP':''}</b></div>`)}
+const rows=ST.map((s,i)=>{const n=s.v.length,m=s.v.filter((_,j)=>(box['v'+i+'-'+j]||0)>=3).length,seen=s.v.filter((_,j)=>box['v'+i+'-'+j]!==undefined).length;
+return `<tr><td><b>${i+1}. ${esc(s.t)}</b><div class="mute" style="font-size:13px">${esc(s.c)} · ${esc(s.s)}</div></td><td><div class="bar"><i style="width:${m/n*100}%"></i></div><span style="font-size:13px">${m}/${n} sicher · ${seen} geübt</span></td><td>${'★'.repeat((S.stars||{})[i]||0)||'–'}</td><td>${s.g?((S.gram||{})[i]?'gespielt':'offen'):''}</td></tr>`}).join('');
+const weak=[];ST.forEach((s,i)=>s.v.forEach((p,j)=>{if(box['v'+i+'-'+j]===0)weak.push(p)}));
+const dv=Object.entries(devs).sort((a,b)=>b[1]-a[1]);
+return `<h1>${esc(S.name||'Ohne Namen')}</h1><p class="mute" style="margin:4px 0 0">Level ${l+1} · ${TT[l]} · Stand ${esc(d.zuletzt||'')}</p>
+<div class="grid"><div class="k"><span>Zuletzt geübt</span><b>${ago(S.seen)}</b><span>${when(S.seen)}${dv[0]?' · '+esc(dv[0][0]):''}</span></div>
+<div class="k"><span>Tage am Stück</span><b>${streak}</b><span>${act7} von 7 Tagen geübt</span></div>
+<div class="k"><span>XP diese Woche</span><b>${week}</b><span>gesamt ${xp} XP</span></div>
+<div class="k"><span>Wörter sicher</span><b>${Object.values(box).filter(b=>b>=3).length}</b><span>von ${ST.reduce((a,s)=>a+s.v.length,0)} · ${Object.keys(S.badges||{}).length} Abzeichen</span></div></div>
+<div class="card"><h2>Übungskalender (letzte 4 Wochen)</h2><div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div></div>
+<div class="card"><h2>Geräte</h2>${dv.length?`<table>${dv.map(([n,ts])=>`<tr><td><b>${esc(n)}</b></td><td>${when(ts)}</td><td class="mute">${ago(ts)}</td></tr>`).join('')}</table>`:'<p class="mute">Noch keine Geräte erfasst (kommt mit der nächsten Übung).</p>'}</div>
+<div class="card"><h2>Fortschritt je Station</h2><table>${rows}</table></div>
+<div class="card"><h2>Wörter, die noch wackeln</h2>${weak.length?`<ul>${weak.map(p=>`<li><b>${esc(p[0])}</b> <span class="mute">– ${esc(p[1])}</span></li>`).join('')}</ul>`:'<p class="mute">Zurzeit keine. Super!</p>'}</div>`}
+async function show(email){who.innerHTML=esc(email)+' <button class="ghost" id="lo">Abmelden</button>';document.getElementById('lo').onclick=()=>FB.logout();
+app.innerHTML='<p>Lädt Daten …</p>';
+try{const list=(await FB.list()).filter(d=>d.s);app.innerHTML=list.length?list.map(child).join('<hr style="margin:40px 0;border:0;border-top:2px solid var(--line)">'):'<p>Noch keine Daten vorhanden.</p>'}
+catch(e){app.innerHTML=`<div class="err">Dieser Zugang darf die Übersicht nicht sehen (${esc(e.code||e.message)}). Melde dich mit dem Eltern-Zugang an.</div>`}}
+function start(){FB.init(window.FB_CONFIG);FB.onUser(u=>u?show(u.email||''):loginView())}
+app.addEventListener('submit',e=>{e.preventDefault();msg='';FB.login(document.getElementById('le').value.trim(),document.getElementById('lp').value).catch(err=>{msg=/invalid|wrong|not-found/.test(err.code||'')?'E-Mail oder Passwort stimmt nicht.':'Anmeldung fehlgeschlagen ('+(err.code||err.message)+').';loginView()})});
+if(window.FB)start();else window.addEventListener('fb-ready',start);
+}
+</script>
+</body>
+</html>

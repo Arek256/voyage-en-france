@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Français">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="content.js"></script>
 <script src="config.js"></script>
 <script type="module" src="fb.js"></script>
 <style>
@@ -92,44 +93,13 @@ textarea{width:100%;min-height:90px;font:14px monospace;border-radius:12px;borde
 <script>
 {
 /* ---------- Inhalte (Startpaket; wird an das Schulbuch angepasst) ---------- */
-const ST=[
-{c:'Lille',lp:'r',t:'Bonjour !',s:'Begrüßen & sich vorstellen',x:66,y:10,v:[
-["bonjour","guten Tag / hallo"],["salut","hallo / tschüss (unter Freunden)"],["au revoir","auf Wiedersehen"],["merci","danke"],["s'il te plaît","bitte (wenn man duzt)"],["s'il vous plaît","bitte (Sie / mehrere)"],["Comment tu t'appelles ?","Wie heißt du?"],["Je m'appelle Léa.","Ich heiße Léa."],["Ça va ?","Wie geht's?"],["Ça va bien.","Es geht mir gut."],["Tu as quel âge ?","Wie alt bist du?"],["J'ai quinze ans.","Ich bin fünfzehn Jahre alt."],["Tu habites où ?","Wo wohnst du?"],["J'habite à Berlin.","Ich wohne in Berlin."],["à bientôt","bis bald"],["oui","ja"],["non","nein"]],g:null},
-{c:'Paris',lp:'l',t:'être & avoir',s:'Personalpronomen, sein & haben',x:57,y:27,v:[
-["je","ich"],["tu","du"],["il","er"],["elle","sie (eine Person)"],["on","man / wir (Umgangssprache)"],["nous","wir"],["vous","ihr / Sie"],["ils","sie (Plural, männlich oder gemischt)"],["elles","sie (Plural, nur weiblich)"],["être","sein"],["avoir","haben"],["et","und"],["mais","aber"],["aussi","auch"]],
-g:{n:'être & avoir konjugieren',h:'Schreibe Pronomen + Verbform.',q:[
-["je + être","je suis"],["tu + être","tu es"],["il + être","il est"],["nous + être","nous sommes"],["vous + être","vous êtes"],["elles + être","elles sont"],["je + avoir","j'ai"],["tu + avoir","tu as"],["elle + avoir","elle a"],["nous + avoir","nous avons"],["vous + avoir","vous avez"],["ils + avoir","ils ont"]]}},
-{c:'Strasbourg',lp:'t',t:'La famille',s:'Familie & Possessivbegleiter',x:89,y:30,v:[
-["la famille","die Familie"],["la mère","die Mutter"],["le père","der Vater"],["les parents","die Eltern"],["le frère","der Bruder"],["la sœur","die Schwester"],["le grand-père","der Großvater"],["la grand-mère","die Großmutter"],["les grands-parents","die Großeltern"],["l'oncle","der Onkel"],["la tante","die Tante"],["le cousin","der Cousin"],["la cousine","die Cousine"],["l'ami","der Freund"],["l'amie","die Freundin"],["le chien","der Hund"],["le chat","die Katze"]],
-g:{n:'mon, ma, mes – ton, ta, tes',h:'Wähle den richtigen Begleiter.',q:[
-["___ mère (meine)","ma",["mon","ma","mes"]],["___ père (mein)","mon",["mon","ma","mes"]],["___ parents (meine)","mes",["mon","ma","mes"]],["___ sœur (deine)","ta",["ton","ta","tes"]],["___ frère (dein)","ton",["ton","ta","tes"]],["___ amie (meine) – Vorsicht, Vokal!","mon",["mon","ma","mes"]],["___ chats (deine)","tes",["ton","ta","tes"]],["___ école (meine) – Vorsicht, Vokal!","mon",["mon","ma","mes"]],["___ cousine (deine)","ta",["ton","ta","tes"]],["___ grands-parents (meine)","mes",["mon","ma","mes"]]]}},
-{c:'Lyon',lp:'l',t:'Le collège',s:'Schulsachen & Artikel',x:73,y:58,v:[
-["le collège","die Schule (Klasse 6 bis 9)"],["le lycée","die Oberstufe (ab Klasse 10)"],["le livre","das Buch"],["le cahier","das Heft"],["le stylo","der Kuli"],["le crayon","der Bleistift"],["la gomme","der Radiergummi"],["la trousse","das Mäppchen"],["le sac","die Tasche"],["la salle de classe","das Klassenzimmer"],["le prof","der Lehrer (ugs.)"],["l'élève","der Schüler / die Schülerin"],["le cours","der Unterricht / die Stunde"],["les devoirs","die Hausaufgaben"],["la récré","die Pause"],["la cantine","die Mensa"],["l'emploi du temps","der Stundenplan"]],
-g:{n:'Artikel: le, la, l\', les, un, une, des',h:'Wähle den passenden Artikel.',q:[
-["___ livre (der)","le",["le","la","l'","les"]],["___ trousse (das)","la",["le","la","l'","les"]],["___ élève (der/die)","l'",["le","la","l'","les"]],["___ devoirs (die)","les",["le","la","l'","les"]],["___ école (die)","l'",["le","la","l'","les"]],["___ cahier (ein)","un",["un","une","des"]],["___ gomme (ein)","une",["un","une","des"]],["___ stylos (Plural)","des",["un","une","des"]],["___ salle de classe (ein)","une",["un","une","des"]],["___ sac (ein)","un",["un","une","des"]]]}},
-{c:'Marseille',lp:'b',t:'Les nombres',s:'Zahlen von 0 bis 100',x:79,y:86,v:[
-["zéro","0"],["un","1"],["deux","2"],["trois","3"],["quatre","4"],["cinq","5"],["six","6"],["sept","7"],["huit","8"],["neuf","9"],["dix","10"],["onze","11"],["douze","12"],["treize","13"],["quatorze","14"],["quinze","15"],["seize","16"],["dix-sept","17"],["dix-huit","18"],["dix-neuf","19"],["vingt","20"],["vingt et un","21"],["trente","30"],["quarante","40"],["cinquante","50"],["soixante","60"],["soixante-dix","70"],["quatre-vingts","80"],["quatre-vingt-dix","90"],["cent","100"]],
-g:{n:'Kopfrechnen auf Französisch',h:'Schreibe das Ergebnis als Wort.',q:[
-["deux + trois","cinq"],["quatre + quatre","huit"],["dix + un","onze"],["six + six","douze"],["dix + quatre","quatorze"],["vingt − quatre","seize"],["dix + sept","dix-sept"],["dix + dix","vingt"],["quinze + quinze","trente"],["cinquante + dix","soixante"],["cent − trente","soixante-dix"],["quarante + quarante","quatre-vingts"]]}},
-{c:'Toulouse',lp:'b',t:'Les loisirs',s:'Freizeit & Verben auf -er',x:43,y:85,v:[
-["aimer","lieben / mögen"],["adorer","sehr gern mögen"],["détester","hassen"],["jouer au foot","Fußball spielen"],["jouer de la guitare","Gitarre spielen"],["regarder la télé","fernsehen"],["écouter de la musique","Musik hören"],["parler","sprechen"],["chanter","singen"],["danser","tanzen"],["nager","schwimmen"],["habiter","wohnen"],["travailler","arbeiten"],["le week-end","das Wochenende"],["avec","mit"]],
-g:{n:'Verben auf -er konjugieren',h:'Schreibe Pronomen + Verbform. Denk an j\' vor Vokal!',q:[
-["je + parler","je parle"],["tu + parler","tu parles"],["il + parler","il parle"],["nous + parler","nous parlons"],["vous + parler","vous parlez"],["ils + parler","ils parlent"],["je + aimer","j'aime"],["tu + jouer","tu joues"],["nous + regarder","nous regardons"],["je + habiter","j'habite"],["elles + danser","elles dansent"],["vous + chanter","vous chantez"],["nous + manger","nous mangeons"]]}},
-{c:'Bordeaux',lp:'r',t:'Manger & boire',s:'Essen, Trinken & ne … pas',x:24,y:66,v:[
-["le petit-déjeuner","das Frühstück"],["le déjeuner","das Mittagessen"],["le dîner","das Abendessen"],["le pain","das Brot"],["le fromage","der Käse"],["la pomme","der Apfel"],["la confiture","die Marmelade"],["le lait","die Milch"],["l'eau","das Wasser"],["le jus d'orange","der Orangensaft"],["les frites","die Pommes"],["le poulet","das Hähnchen"],["manger","essen"],["boire","trinken"],["J'ai faim.","Ich habe Hunger."],["J'ai soif.","Ich habe Durst."]],
-g:{n:'Verneinung mit ne … pas',h:'Verneine den Satz.',q:[
-["Je mange.","je ne mange pas"],["Il est français.","il n'est pas français"],["J'aime le fromage.","je n'aime pas le fromage"],["Tu habites à Paris.","tu n'habites pas à Paris"],["Elle écoute la radio.","elle n'écoute pas la radio"],["Ils jouent au foot.","ils ne jouent pas au foot"],["Nous parlons allemand.","nous ne parlons pas allemand"],["Vous dansez.","vous ne dansez pas"],["Nous avons un chien. (un → de!)","nous n'avons pas de chien"],["J'ai une sœur. (une → de!)","je n'ai pas de sœur"]]}},
-{c:'Nantes',lp:'r',t:'La semaine',s:'Wochentage, aller & faire',x:19,y:40,v:[
-["lundi","Montag"],["mardi","Dienstag"],["mercredi","Mittwoch"],["jeudi","Donnerstag"],["vendredi","Freitag"],["samedi","Samstag"],["dimanche","Sonntag"],["aujourd'hui","heute"],["demain","morgen"],["la semaine","die Woche"],["aller","gehen / fahren"],["faire","machen"],["faire du vélo","Rad fahren"],["aller au cinéma","ins Kino gehen"],["la ville","die Stadt"],["le magasin","das Geschäft"]],
-g:{n:'aller & faire konjugieren',h:'Schreibe Pronomen + Verbform.',q:[
-["je + aller","je vais"],["tu + aller","tu vas"],["il + aller","il va"],["nous + aller","nous allons"],["vous + aller","vous allez"],["ils + aller","ils vont"],["je + faire","je fais"],["tu + faire","tu fais"],["elle + faire","elle fait"],["nous + faire","nous faisons"],["vous + faire","vous faites"],["elles + faire","elles font"]]}}];
-
+const ST=window.ST||[];
 const V=[],G=[];
 ST.forEach((s,si)=>{s.v.forEach((p,i)=>V.push({id:'v'+si+'-'+i,f:p[0],d:p[1],st:si}));if(s.g)s.g.q.forEach((p,i)=>G.push({id:'g'+si+'-'+i,q:p[0],a:p[1],o:p[2],st:si}))});
 
 /* ---------- Speicher ---------- */
 const KEY='voyage-fr-v1';
-const blank=()=>({name:'',xp:0,streak:0,last:'',box:{},stars:{},badges:{},acc:0,rounds:0,perfect:0,gram:{},sound:true,today:0,day:'',bak:''});
+const blank=()=>({name:'',xp:0,streak:0,last:'',box:{},stars:{},badges:{},acc:0,rounds:0,perfect:0,gram:{},sound:true,today:0,day:'',bak:'',days:{},devs:{}});
 let S=blank(),canStore=true;
 try{localStorage.setItem('voyage-test','1');localStorage.removeItem('voyage-test')}catch(e){canStore=false}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
@@ -139,7 +109,7 @@ let CLOUD=(window.FB_CONFIG&&window.FB_CONFIG.apiKey)?window.FB_CONFIG:null,clou
 let uid=null,email='',authReady=!CLOUD,sync='',syncAt=null,syncT=null,loginMsg='';
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{S.upd=Date.now();store();if(uid){clearTimeout(syncT);syncT=setTimeout(push,1200)}};
-async function push(){if(!uid)return;sync='busy';syncUi();try{await FB.save(uid,{s:JSON.stringify(S),upd:S.upd||Date.now()});sync='ok';syncAt=new Date()}catch(e){sync='err';clearTimeout(syncT);syncT=setTimeout(push,30000)}syncUi()}
+async function push(){if(!uid)return;sync='busy';syncUi();try{await FB.save(uid,{s:JSON.stringify(S),upd:S.upd||Date.now(),zuletzt:new Date(S.seen||Date.now()).toLocaleString('de-DE'),geraet:devName(),xp:S.xp});sync='ok';syncAt=new Date()}catch(e){sync='err';clearTimeout(syncT);syncT=setTimeout(push,30000)}syncUi()}
 function syncText(){if(!uid)return '';if(sync==='ok')return 'Online gesichert '+String(syncAt.getHours()).padStart(2,'0')+':'+String(syncAt.getMinutes()).padStart(2,'0');if(sync==='err')return 'Offline – wird später gesichert';return 'Wird gesichert …'}
 function syncUi(){const e=document.getElementById('sync');if(e)e.textContent=syncText()}
 window.addEventListener('online',()=>{if(uid&&sync==='err')push()});
@@ -148,7 +118,7 @@ function cloudStart(){if(!CLOUD||cloudStart.done)return;cloudStart.done=true;try
  if(u){uid=u.uid;email=u.email||'';sync='busy';
   if(S.owner&&S.owner!==uid)S=blank();
   try{const d=await FB.load(uid);if(d&&d.s){const r=JSON.parse(d.s);if(!S.owner||(r.upd||0)>=(S.upd||0))S=Object.assign(blank(),r)}
-   S.owner=uid;store();authReady=true;render();await push()}
+   S.owner=uid;seenNow();save();authReady=true;render()}
   catch(e){S.owner=S.owner||uid;store();sync='err';authReady=true;render()}}
  else{uid=null;authReady=true;render()}})}catch(e){cloudFail()}}
 function cloudFail(){if(uid||cloudStart.ok)return;CLOUD=null;cloudDown=true;authReady=true;render()}
@@ -279,7 +249,9 @@ const tot=R.qs?R.qs.length:0,pct=tot?R.ok/tot:1;let bonus=0;
 if(R.qs){if(R.wrong.length===0&&tot>=5){bonus=30;S.perfect++}
 if(['quiz','type','gram'].includes(R.m)){const n=pct>=1?3:pct>=.8?2:pct>=.6?1:0;if(n>(S.stars[R.st]||0))S.stars[R.st]=n;if(R.m==='gram')S.gram[R.st]=1}}
 R.xp+=bonus;R.bonus=bonus;award(R.xp);S.rounds++;R.newB=checkBadges();save();R.done=true;render()}
-function award(x){touchDay();S.xp+=x;S.today+=x}
+function award(x){touchDay();S.xp+=x;S.today+=x;const t=today();S.days=S.days||{};S.days[t]=(S.days[t]||0)+x;const k=Object.keys(S.days).sort();while(k.length>150)delete S.days[k.shift()];seenNow()}
+function devName(){const u=navigator.userAgent;if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';if(/iPhone/.test(u))return 'iPhone';if(/Android/.test(u))return /Mobile/.test(u)?'Android-Handy':'Android-Tablet';if(/Windows/.test(u))return 'Windows-PC';if(/Mac/.test(u))return 'Mac';if(/CrOS/.test(u))return 'Chromebook';return 'Anderes Gerät'}
+function seenNow(){S.devs=S.devs||{};S.devs[devName()]=Date.now();S.seen=Date.now()}
 
 function gameView(){
 if(R.done)return resultView();
