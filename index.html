@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voyage en France</title>
+<meta name="claude:search" content="Spielerische Französisch-Lern-App für Anfänger: eine Bahnreise durch Frankreich mit acht Stationen zu Vokabeln und Grammatik. Man lernt mit Karteikarten, Quiz, Schreibübungen, Paare-Spiel und Verbtraining und sammelt Punkte, Sterne, Tagesserien und Abzeichen. Bunte, verspielte Oberfläche für Tablet und Handy, ähnlich einer Vokabel-Lern-App.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2340d8">
+<meta name="apple-mobile-web-app-title" content="Français">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="config.js"></script>
+<script type="module" src="fb.js"></script>
+<style>
+/* VOICE: fröhlich, ermutigend, wie eine gute Lern-App für Teenager
+   IDEA: ein Reise-Carnet: Bahnlinie durch „l'Hexagone“, jede Stadt ist eine Lektion
+   PICTURE: stilisierte Frankreich-Karte mit Zugstrecke, Stationen leuchten mit Sternen
+   COLOUR and TYPE: kräftiges Blau, Korallrot als Akzent, Sonnengelb für Sterne; iPad-eigene runde Systemschrift
+   LAYOUT: oben Karte + Tagesmission, darunter Stationen, Abzeichen; Spiele als Vollbild-Karten */
+:root{color-scheme:light;--bg:#f4f6ff;--card:#fff;--ink:#141833;--mute:#5a6088;--blue:#2340d8;--blue2:#dfe5ff;--red:#ff5a4e;--yel:#ffcf33;--ok:#17a865;--line:#d9def5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1233;--card:#18204f;--ink:#eef0ff;--mute:#a9b0dc;--blue2:#26307a;--line:#2c3570}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1233;--card:#18204f;--ink:#eef0ff;--mute:#a9b0dc;--blue2:#26307a;--line:#2c3570}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}h2{font-size:26px}h3{font-size:20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px max(4vw,14px);background:var(--blue);color:#fff}
+.top .f{font-size:22px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:99px;padding:6px 12px;font-weight:800;white-space:nowrap}
+.xpbar{height:10px;width:120px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}.xpbar i{display:block;height:100%;background:var(--yel)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch;margin-top:18px}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 2px 0 var(--line)}
+.map svg{width:100%;height:auto;display:block}
+.stn{cursor:pointer}.stn text{font:700 3.3px ui-rounded,system-ui,sans-serif;fill:var(--ink)}
+.mission{background:var(--red);color:#fff;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+.mission p{margin:0}
+.big{background:var(--yel);color:#141833;font-family:ui-rounded,system-ui,sans-serif;font-weight:600;font-size:21px;border-radius:16px;padding:14px 20px;box-shadow:0 4px 0 #c99a00}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
+.btn{background:var(--blue);color:#fff;border-radius:14px;padding:10px 18px;font-weight:800;box-shadow:0 3px 0 #142a9c}
+.btn.ghost{background:var(--blue2);color:var(--ink);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.16);border-radius:14px;padding:10px}.stat b{display:block;font:600 26px ui-rounded,system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+.st{text-align:left;background:var(--card);border-radius:18px;padding:16px;border:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.st:hover{border-color:var(--blue)}
+.st small,.mute{color:var(--mute)}
+.stars{display:flex;gap:3px}.stars svg{width:20px;height:20px}
+.sec{margin-top:30px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:left}
+.mode b{font:600 20px ui-rounded,system-ui,sans-serif;display:block}.mode:hover{border-color:var(--red)}
+.game{max-width:720px;margin:0 auto}
+.prog{height:12px;background:var(--blue2);border-radius:9px;overflow:hidden;margin:8px 0 18px}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.q{font:600 clamp(28px,5vw,40px)/1.15 ui-rounded,system-ui,sans-serif;margin:6px 0;overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;font-weight:800;font-size:18px;min-height:64px}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--red);color:#fff;border-color:var(--red)}
+input[type=text]{width:100%;font:600 22px ui-rounded,system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.acc button{background:var(--blue2);border-radius:10px;min-width:44px;font-weight:800;font-size:19px}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;font-weight:700}
+.fb.ok{background:rgba(23,168,101,.18)}.fb.no{background:rgba(255,90,78,.2)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.spk{background:var(--blue2);border-radius:50%;width:48px;height:48px;display:inline-grid;place-items:center;vertical-align:middle}
+.spk svg{width:24px;height:24px}
+.flash{perspective:900px;height:260px;margin-top:10px}
+.fc{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.on{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:grid;place-items:center;text-align:center;padding:20px;font:600 clamp(26px,5vw,36px)/1.2 ui-rounded,system-ui,sans-serif}
+.fc .a{background:var(--blue);color:#fff}.fc .b{background:var(--yel);color:#141833;transform:rotateY(180deg)}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.pairs .col{display:flex;flex-direction:column;gap:10px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:800;min-height:58px}
+.tile.sel{border-color:var(--blue);background:var(--blue2)}.tile.done{visibility:hidden}.tile.no{border-color:var(--red)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.bd{background:var(--card);border-radius:16px;padding:14px;text-align:center;font-weight:700;font-size:15px}
+.bd svg{width:54px;height:54px;display:block;margin:0 auto 6px}.bd.off{opacity:.38;filter:grayscale(1)}
+.list{margin:10px 0 0;padding:0;list-style:none}.list li{padding:8px 0;border-bottom:1px solid var(--line)}
+textarea{width:100%;min-height:90px;font:14px monospace;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;z-index:9;max-width:90vw;text-align:center}
+.pop{animation:pop .5s ease}@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.fc{transition:none}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:20px">Lädt …</p></div>
+<script>
+{
+/* ---------- Inhalte (Startpaket; wird an das Schulbuch angepasst) ---------- */
+const ST=[
+{c:'Lille',lp:'r',t:'Bonjour !',s:'Begrüßen & sich vorstellen',x:66,y:10,v:[
+["bonjour","guten Tag / hallo"],["salut","hallo / tschüss (unter Freunden)"],["au revoir","auf Wiedersehen"],["merci","danke"],["s'il te plaît","bitte (wenn man duzt)"],["s'il vous plaît","bitte (Sie / mehrere)"],["Comment tu t'appelles ?","Wie heißt du?"],["Je m'appelle Léa.","Ich heiße Léa."],["Ça va ?","Wie geht's?"],["Ça va bien.","Es geht mir gut."],["Tu as quel âge ?","Wie alt bist du?"],["J'ai quinze ans.","Ich bin fünfzehn Jahre alt."],["Tu habites où ?","Wo wohnst du?"],["J'habite à Berlin.","Ich wohne in Berlin."],["à bientôt","bis bald"],["oui","ja"],["non","nein"]],g:null},
+{c:'Paris',lp:'l',t:'être & avoir',s:'Personalpronomen, sein & haben',x:57,y:27,v:[
+["je","ich"],["tu","du"],["il","er"],["elle","sie (eine Person)"],["on","man / wir (Umgangssprache)"],["nous","wir"],["vous","ihr / Sie"],["ils","sie (Plural, männlich oder gemischt)"],["elles","sie (Plural, nur weiblich)"],["être","sein"],["avoir","haben"],["et","und"],["mais","aber"],["aussi","auch"]],
+g:{n:'être & avoir konjugieren',h:'Schreibe Pronomen + Verbform.',q:[
+["je + être","je suis"],["tu + être","tu es"],["il + être","il est"],["nous + être","nous sommes"],["vous + être","vous êtes"],["elles + être","elles sont"],["je + avoir","j'ai"],["tu + avoir","tu as"],["elle + avoir","elle a"],["nous + avoir","nous avons"],["vous + avoir","vous avez"],["ils + avoir","ils ont"]]}},
+{c:'Strasbourg',lp:'t',t:'La famille',s:'Familie & Possessivbegleiter',x:89,y:30,v:[
+["la famille","die Familie"],["la mère","die Mutter"],["le père","der Vater"],["les parents","die Eltern"],["le frère","der Bruder"],["la sœur","die Schwester"],["le grand-père","der Großvater"],["la grand-mère","die Großmutter"],["les grands-parents","die Großeltern"],["l'oncle","der Onkel"],["la tante","die Tante"],["le cousin","der Cousin"],["la cousine","die Cousine"],["l'ami","der Freund"],["l'amie","die Freundin"],["le chien","der Hund"],["le chat","die Katze"]],
+g:{n:'mon, ma, mes – ton, ta, tes',h:'Wähle den richtigen Begleiter.',q:[
+["___ mère (meine)","ma",["mon","ma","mes"]],["___ père (mein)","mon",["mon","ma","mes"]],["___ parents (meine)","mes",["mon","ma","mes"]],["___ sœur (deine)","ta",["ton","ta","tes"]],["___ frère (dein)","ton",["ton","ta","tes"]],["___ amie (meine) – Vorsicht, Vokal!","mon",["mon","ma","mes"]],["___ chats (deine)","tes",["ton","ta","tes"]],["___ école (meine) – Vorsicht, Vokal!","mon",["mon","ma","mes"]],["___ cousine (deine)","ta",["ton","ta","tes"]],["___ grands-parents (meine)","mes",["mon","ma","mes"]]]}},
+{c:'Lyon',lp:'l',t:'Le collège',s:'Schulsachen & Artikel',x:73,y:58,v:[
+["le collège","die Schule (Klasse 6 bis 9)"],["le lycée","die Oberstufe (ab Klasse 10)"],["le livre","das Buch"],["le cahier","das Heft"],["le stylo","der Kuli"],["le crayon","der Bleistift"],["la gomme","der Radiergummi"],["la trousse","das Mäppchen"],["le sac","die Tasche"],["la salle de classe","das Klassenzimmer"],["le prof","der Lehrer (ugs.)"],["l'élève","der Schüler / die Schülerin"],["le cours","der Unterricht / die Stunde"],["les devoirs","die Hausaufgaben"],["la récré","die Pause"],["la cantine","die Mensa"],["l'emploi du temps","der Stundenplan"]],
+g:{n:'Artikel: le, la, l\', les, un, une, des',h:'Wähle den passenden Artikel.',q:[
+["___ livre (der)","le",["le","la","l'","les"]],["___ trousse (das)","la",["le","la","l'","les"]],["___ élève (der/die)","l'",["le","la","l'","les"]],["___ devoirs (die)","les",["le","la","l'","les"]],["___ école (die)","l'",["le","la","l'","les"]],["___ cahier (ein)","un",["un","une","des"]],["___ gomme (ein)","une",["un","une","des"]],["___ stylos (Plural)","des",["un","une","des"]],["___ salle de classe (ein)","une",["un","une","des"]],["___ sac (ein)","un",["un","une","des"]]]}},
+{c:'Marseille',lp:'b',t:'Les nombres',s:'Zahlen von 0 bis 100',x:79,y:86,v:[
+["zéro","0"],["un","1"],["deux","2"],["trois","3"],["quatre","4"],["cinq","5"],["six","6"],["sept","7"],["huit","8"],["neuf","9"],["dix","10"],["onze","11"],["douze","12"],["treize","13"],["quatorze","14"],["quinze","15"],["seize","16"],["dix-sept","17"],["dix-huit","18"],["dix-neuf","19"],["vingt","20"],["vingt et un","21"],["trente","30"],["quarante","40"],["cinquante","50"],["soixante","60"],["soixante-dix","70"],["quatre-vingts","80"],["quatre-vingt-dix","90"],["cent","100"]],
+g:{n:'Kopfrechnen auf Französisch',h:'Schreibe das Ergebnis als Wort.',q:[
+["deux + trois","cinq"],["quatre + quatre","huit"],["dix + un","onze"],["six + six","douze"],["dix + quatre","quatorze"],["vingt − quatre","seize"],["dix + sept","dix-sept"],["dix + dix","vingt"],["quinze + quinze","trente"],["cinquante + dix","soixante"],["cent − trente","soixante-dix"],["quarante + quarante","quatre-vingts"]]}},
+{c:'Toulouse',lp:'b',t:'Les loisirs',s:'Freizeit & Verben auf -er',x:43,y:85,v:[
+["aimer","lieben / mögen"],["adorer","sehr gern mögen"],["détester","hassen"],["jouer au foot","Fußball spielen"],["jouer de la guitare","Gitarre spielen"],["regarder la télé","fernsehen"],["écouter de la musique","Musik hören"],["parler","sprechen"],["chanter","singen"],["danser","tanzen"],["nager","schwimmen"],["habiter","wohnen"],["travailler","arbeiten"],["le week-end","das Wochenende"],["avec","mit"]],
+g:{n:'Verben auf -er konjugieren',h:'Schreibe Pronomen + Verbform. Denk an j\' vor Vokal!',q:[
+["je + parler","je parle"],["tu + parler","tu parles"],["il + parler","il parle"],["nous + parler","nous parlons"],["vous + parler","vous parlez"],["ils + parler","ils parlent"],["je + aimer","j'aime"],["tu + jouer","tu joues"],["nous + regarder","nous regardons"],["je + habiter","j'habite"],["elles + danser","elles dansent"],["vous + chanter","vous chantez"],["nous + manger","nous mangeons"]]}},
+{c:'Bordeaux',lp:'r',t:'Manger & boire',s:'Essen, Trinken & ne … pas',x:24,y:66,v:[
+["le petit-déjeuner","das Frühstück"],["le déjeuner","das Mittagessen"],["le dîner","das Abendessen"],["le pain","das Brot"],["le fromage","der Käse"],["la pomme","der Apfel"],["la confiture","die Marmelade"],["le lait","die Milch"],["l'eau","das Wasser"],["le jus d'orange","der Orangensaft"],["les frites","die Pommes"],["le poulet","das Hähnchen"],["manger","essen"],["boire","trinken"],["J'ai faim.","Ich habe Hunger."],["J'ai soif.","Ich habe Durst."]],
+g:{n:'Verneinung mit ne … pas',h:'Verneine den Satz.',q:[
+["Je mange.","je ne mange pas"],["Il est français.","il n'est pas français"],["J'aime le fromage.","je n'aime pas le fromage"],["Tu habites à Paris.","tu n'habites pas à Paris"],["Elle écoute la radio.","elle n'écoute pas la radio"],["Ils jouent au foot.","ils ne jouent pas au foot"],["Nous parlons allemand.","nous ne parlons pas allemand"],["Vous dansez.","vous ne dansez pas"],["Nous avons un chien. (un → de!)","nous n'avons pas de chien"],["J'ai une sœur. (une → de!)","je n'ai pas de sœur"]]}},
+{c:'Nantes',lp:'r',t:'La semaine',s:'Wochentage, aller & faire',x:19,y:40,v:[
+["lundi","Montag"],["mardi","Dienstag"],["mercredi","Mittwoch"],["jeudi","Donnerstag"],["vendredi","Freitag"],["samedi","Samstag"],["dimanche","Sonntag"],["aujourd'hui","heute"],["demain","morgen"],["la semaine","die Woche"],["aller","gehen / fahren"],["faire","machen"],["faire du vélo","Rad fahren"],["aller au cinéma","ins Kino gehen"],["la ville","die Stadt"],["le magasin","das Geschäft"]],
+g:{n:'aller & faire konjugieren',h:'Schreibe Pronomen + Verbform.',q:[
+["je + aller","je vais"],["tu + aller","tu vas"],["il + aller","il va"],["nous + aller","nous allons"],["vous + aller","vous allez"],["ils + aller","ils vont"],["je + faire","je fais"],["tu + faire","tu fais"],["elle + faire","elle fait"],["nous + faire","nous faisons"],["vous + faire","vous faites"],["elles + faire","elles font"]]}}];
+
+const V=[],G=[];
+ST.forEach((s,si)=>{s.v.forEach((p,i)=>V.push({id:'v'+si+'-'+i,f:p[0],d:p[1],st:si}));if(s.g)s.g.q.forEach((p,i)=>G.push({id:'g'+si+'-'+i,q:p[0],a:p[1],o:p[2],st:si}))});
+
+/* ---------- Speicher ---------- */
+const KEY='voyage-fr-v1';
+const blank=()=>({name:'',xp:0,streak:0,last:'',box:{},stars:{},badges:{},acc:0,rounds:0,perfect:0,gram:{},sound:true,today:0,day:'',bak:''});
+let S=blank(),canStore=true;
+try{localStorage.setItem('voyage-test','1');localStorage.removeItem('voyage-test')}catch(e){canStore=false}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+/* ---------- Online-Sicherung (nur wenn config.js + fb.js vorhanden) ---------- */
+let CLOUD=(window.FB_CONFIG&&window.FB_CONFIG.apiKey)?window.FB_CONFIG:null,cloudDown=false;
+let uid=null,email='',authReady=!CLOUD,sync='',syncAt=null,syncT=null,loginMsg='';
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.upd=Date.now();store();if(uid){clearTimeout(syncT);syncT=setTimeout(push,1200)}};
+async function push(){if(!uid)return;sync='busy';syncUi();try{await FB.save(uid,{s:JSON.stringify(S),upd:S.upd||Date.now()});sync='ok';syncAt=new Date()}catch(e){sync='err';clearTimeout(syncT);syncT=setTimeout(push,30000)}syncUi()}
+function syncText(){if(!uid)return '';if(sync==='ok')return 'Online gesichert '+String(syncAt.getHours()).padStart(2,'0')+':'+String(syncAt.getMinutes()).padStart(2,'0');if(sync==='err')return 'Offline – wird später gesichert';return 'Wird gesichert …'}
+function syncUi(){const e=document.getElementById('sync');if(e)e.textContent=syncText()}
+window.addEventListener('online',()=>{if(uid&&sync==='err')push()});
+const authErr=c=>/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'E-Mail oder Passwort stimmt nicht.':/network/.test(c)?'Keine Internetverbindung.':/too-many/.test(c)?'Zu viele Versuche. Bitte kurz warten.':'Anmeldung hat nicht geklappt ('+c+').';
+function cloudStart(){if(!CLOUD||cloudStart.done)return;cloudStart.done=true;try{FB.init(CLOUD);FB.onUser(async u=>{
+ if(u){uid=u.uid;email=u.email||'';sync='busy';
+  if(S.owner&&S.owner!==uid)S=blank();
+  try{const d=await FB.load(uid);if(d&&d.s){const r=JSON.parse(d.s);if(!S.owner||(r.upd||0)>=(S.upd||0))S=Object.assign(blank(),r)}
+   S.owner=uid;store();authReady=true;render();await push()}
+  catch(e){S.owner=S.owner||uid;store();sync='err';authReady=true;render()}}
+ else{uid=null;authReady=true;render()}})}catch(e){cloudFail()}}
+function cloudFail(){if(uid||cloudStart.ok)return;CLOUD=null;cloudDown=true;authReady=true;render()}
+if(CLOUD){if(window.FB)cloudStart();else{window.addEventListener('fb-ready',cloudStart);setTimeout(()=>{if(!window.FB)cloudFail()},15000)}}
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+function touchDay(){const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}if(S.day!==t){S.day=t;S.today=0}}
+function liveStreak(){return S.last===today()||S.last===yesterday()?S.streak:0}
+
+/* ---------- Level & Abzeichen ---------- */
+const LV=[0,100,250,500,900,1400,2000,2800,3800,5000,6500];
+const TT=['Débutante','Petite curieuse','Voyageuse','Exploratrice','Bonne élève','Super élève','Experte','As du français','Championne','Star de Paris','Légende'];
+function level(){let l=0;while(l<LV.length-1&&S.xp>=LV[l+1])l++;const a=LV[l],b=LV[l+1]||a+2000;return{l:l+1,t:TT[l],p:Math.min(100,(S.xp-a)/(b-a)*100),need:b-S.xp}}
+const mastered=()=>V.filter(v=>(S.box[v.id]||0)>=3).length;
+const BD=[
+['first','Premier pas','Erste Runde geschafft',()=>S.rounds>=1],
+['xp100','100 Punkte','100 XP gesammelt',()=>S.xp>=100],
+['xp500','500 Punkte','500 XP gesammelt',()=>S.xp>=500],
+['xp1500','1500 Punkte','1500 XP gesammelt',()=>S.xp>=1500],
+['s3','3 Tage am Stück','Drei Tage hintereinander geübt',()=>S.streak>=3],
+['s7','Une semaine','Sieben Tage hintereinander',()=>S.streak>=7],
+['perfect','Sans faute','Eine Runde ohne Fehler',()=>S.perfect>=1],
+['acc','Akzent-Profi','10 Antworten mit Akzent richtig getippt',()=>S.acc>=10],
+['w50','50 Wörter','50 Wörter sicher gelernt',()=>mastered()>=50],
+['gram','Grammaire','Alle Grammatik-Stationen gespielt',()=>ST.every((s,i)=>!s.g||S.gram[i])],
+['tour','Tour de France','Jede Station mit mindestens einem Stern',()=>ST.every((s,i)=>(S.stars[i]||0)>=1)],
+['echange','Prête pour l\'échange','Jede Station mit drei Sternen',()=>ST.every((s,i)=>(S.stars[i]||0)>=3)]];
+function checkBadges(){const n=[];BD.forEach(b=>{if(!S.badges[b[0]]&&b[3]()){S.badges[b[0]]=today();n.push(b[1])}});return n}
+
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=t=>String(t).toLowerCase().replace(/[’`´ʼ]/g,"'").replace(/ /g,' ').replace(/\s+/g,' ').replace(/\s*([?!.,;:])\s*/g,'$1').replace(/[.!?]+$/,'').replace(/\s*'\s*/g,"'").trim();
+const bare=t=>norm(t).replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const hasAcc=t=>bare(t)!==norm(t).replace(/œ/g,'oe');
+const ART=/^(les|le|la|une|un|des)\s+|^l'/;
+const canSpeak='speechSynthesis' in window;
+let frVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function say(t){if(!canSpeak||!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/___/g,'…'));u.lang='fr-FR';u.rate=.85;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u)}catch(e){}}
+const ICON={
+spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+star:on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="${on?'#ffcf33':'none'}" stroke="${on?'#d19c00':'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.35}"/></svg>`,
+flame:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#ffcf33"/></svg>',
+medal:(c)=>`<svg viewBox="0 0 54 54"><path d="M17 2h8l4 16h-8zM37 2h-8l-4 16h8z" fill="#2340d8"/><circle cx="27" cy="34" r="17" fill="${c}"/><circle cx="27" cy="34" r="12" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M27 26l2.6 5.3 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="#fff"/></svg>`};
+const starsHtml=n=>`<span class="stars">${[1,2,3].map(i=>ICON.star(i<=n)).join('')}</span>`;
+function toast(m){const d=document.createElement('div');d.className='toast pop';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- Ansichten ---------- */
+let view='home',cur=0,R=null;
+const app=$('#app');
+function topbar(){const L=level();return `<div class="top"><button class="f" data-a="home" style="color:#fff">Voyage en France</button>
+<div class="row" style="margin:0"><span class="pill">${ICON.flame} ${liveStreak()} ${liveStreak()===1?'Tag':'Tage'}</span>
+<span class="pill">Level ${L.l} · ${esc(L.t)} <span class="xpbar"><i style="width:${L.p}%"></i></span></span>
+<span class="pill">${S.xp} XP</span></div></div>`}
+function mapSvg(){
+const pts=ST.map(s=>s.x+','+s.y).join(' ');
+return `<svg viewBox="0 0 100 100" role="img" aria-label="Karte der Stationen">
+<path d="M52 2 L74 6 L95 22 L92 52 L97 70 L88 96 L60 92 L40 98 L14 88 L20 64 L6 42 L4 30 L30 24 Z" fill="var(--blue2)" stroke="var(--blue)" stroke-width=".8" stroke-linejoin="round"/>
+<polyline points="${pts} ${ST[0].x},${ST[0].y}" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round"/>
+${ST.map((s,i)=>{const n=S.stars[i]||0;const col=n>=3?'#ffcf33':n>0?'#ff5a4e':'#fff';return `<g class="stn" data-a="st" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.c)}: ${esc(s.t)}">
+<circle cx="${s.x}" cy="${s.y}" r="4.2" fill="${col}" stroke="var(--blue)" stroke-width="1.4"/><text x="${s.x}" y="${s.y+.4}" text-anchor="middle" dominant-baseline="middle" style="font-size:3.4px;fill:#141833">${i+1}</text>
+<text x="${s.x+(s.lp==='l'?-6:s.lp==='r'?6:0)}" y="${s.y+(s.lp==='t'?-6:s.lp==='b'?8.5:1.1)}" text-anchor="${s.lp==='l'?'end':s.lp==='r'?'start':'middle'}">${esc(s.c)}</text></g>`}).join('')}</svg>`}
+function home(){
+const L=level(),due=V.filter(v=>S.box[v.id]!==undefined&&S.box[v.id]<=1).length;
+return topbar()+`<div class="wrap">
+${S.name?`<h1>Salut ${esc(S.name)} !</h1>`:''}
+${cloudDown?'<div class="fb no">Keine Verbindung zum Online-Speicher. Du kannst trotzdem üben, gespeichert wird erst einmal nur auf diesem Gerät.</div>':''}
+${!canStore?'<div class="fb no">Dieser Browser erlaubt gerade kein Speichern. Dein Fortschritt geht beim Schließen verloren (privater Modus?).</div>':S.xp>=50&&(!S.bak||(Date.now()-new Date(S.bak).getTime())>6*864e5)?'<div class="fb ok row" style="justify-content:space-between;margin-top:12px"><span>Zeit für eine Sicherung deines Fortschritts! So geht nichts verloren.</span><button class="btn" data-a="export">Sicherungscode kopieren</button></div>':''}
+<div class="hero"><div class="card map">${mapSvg()}</div>
+<div class="card mission"><div><h2>Mission du jour</h2><p style="margin-top:8px">10 gemischte Aufgaben aus allen Stationen. Wörter, die noch wackeln, kommen öfter dran.</p></div>
+<div class="stats"><div class="stat"><b>${S.today}</b>XP heute</div><div class="stat"><b>${mastered()}</b>von ${V.length} Wörtern sicher</div><div class="stat"><b>${L.need}</b>XP bis Level ${L.l+1}</div></div>
+<button class="big" data-a="mission">Mission starten</button>
+${due?`<button class="btn ghost" data-a="errors" style="background:rgba(255,255,255,.2);color:#fff">Fehler-Training (${due} Wörter)</button>`:''}</div></div>
+<div class="sec"><h2>Die Stationen deiner Reise</h2><div class="grid">${ST.map((s,i)=>{const sv=s.v.length,m=s.v.filter((_,j)=>(S.box['v'+i+'-'+j]||0)>=3).length;return `<button class="st" data-a="st" data-i="${i}"><small>Station ${i+1} · ${esc(s.c)}</small><h3>${esc(s.t)}</h3><span class="mute">${esc(s.s)}</span>${starsHtml(S.stars[i]||0)}<small>${m} von ${sv} Wörtern sicher</small></button>`}).join('')}</div>
+<p class="mute" style="font-size:14px;margin-top:10px">Startpaket mit typischem Stoff für das erste Französischjahr. Die Inhalte werden an dein Schulbuch angepasst.</p></div>
+<div class="sec"><h2>Abzeichen</h2><div class="badges">${BD.map((b,i)=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${ICON.medal(['#ff5a4e','#ffcf33','#17a865','#2340d8'][i%4])}${esc(b[1])}<div class="mute" style="font-size:13px;font-weight:600">${esc(b[2])}</div></div>`).join('')}</div></div>
+<div class="sec card"><h3>Einstellungen & Sicherung</h3>
+<div class="row">${canSpeak?`<button class="btn ghost" data-a="sound">Aussprache: ${S.sound?'an':'aus'}</button>`:''}<button class="btn ghost" data-a="rename">Namen ändern</button>${uid?'<button class="btn ghost" data-a="logout">Abmelden</button>':''}<button class="btn ghost" data-a="export">Fortschritt kopieren</button></div>
+${uid?`<p style="font-size:14px"><b>Angemeldet als ${esc(email)}.</b> <span id="sync">${esc(syncText())}</span>. Melde dich auf einem anderen Gerät genauso an, dann geht es dort weiter.</p>`:''}<p class="mute" style="font-size:14px">${uid?'Zusätzlich liegt eine Kopie auf diesem Gerät.':'Dein Fortschritt wird nur auf diesem Gerät gespeichert.'} Mit „Fortschritt kopieren“ bekommst du einen Code, den du auf einem anderen Gerät hier einfügen kannst.</p>
+<textarea id="imp" placeholder="Fortschritts-Code hier einfügen"></textarea><div class="row"><button class="btn ghost" data-a="import">Code laden</button></div></div></div>`}
+function station(){
+const s=ST[cur],i=cur;
+const M=[['cards','Karteikarten','Wörter ansehen, umdrehen, anhören'],['quiz','Quiz','Wähle die richtige Übersetzung'],['type','Schreiben','Tippe das französische Wort, mit Akzenten'],['pairs','Paare finden','Verbinde Französisch und Deutsch']];
+if(s.g)M.push(['gram','Grammatik',s.g.n]);
+return topbar()+`<div class="wrap"><button class="btn ghost" data-a="home">← Zur Karte</button>
+<div class="row" style="margin-top:16px"><div><small class="mute">Station ${i+1} · ${esc(s.c)}</small><h1>${esc(s.t)}</h1><p class="mute" style="margin:4px 0 0">${esc(s.s)}</p></div>${starsHtml(S.stars[i]||0)}</div>
+<div class="modes">${M.map(m=>`<button class="mode" data-a="play" data-m="${m[0]}"><b>${m[1]}</b><span class="mute">${esc(m[2])}</span></button>`).join('')}</div>
+<div class="sec card"><h3>Wortliste</h3><ul class="list">${s.v.map((p,j)=>`<li class="row" style="margin:0;justify-content:space-between"><span><b>${esc(p[0])}</b> <span class="mute">– ${esc(p[1])}</span></span>${canSpeak?`<button class="spk" data-a="say" data-t="${esc(p[0])}" aria-label="Anhören">${ICON.spk}</button>`:''}</li>`).join('')}</ul></div></div>`}
+
+/* ---------- Runden ---------- */
+function mcFromV(v,pool){const fr=Math.random()<.5;const others=shuf(pool.filter(o=>o.id!==v.id&&(fr?o.d:o.f)!==(fr?v.d:v.f))).slice(0,3);
+return{type:'mc',item:v,prompt:fr?v.f:v.d,sub:fr?'Was heißt das auf Deutsch?':'Was heißt das auf Französisch?',fr,answer:fr?v.d:v.f,opts:shuf([v,...others].map(o=>fr?o.d:o.f)),say:v.f}}
+function typeFromV(v){return{type:'type',item:v,prompt:v.d,sub:'Schreibe auf Französisch:',answer:v.f,say:v.f}}
+function fromG(g){const s=ST[g.st].g;return g.o?{type:'mc',item:g,prompt:g.q,sub:s.h,answer:g.a,opts:g.o,say:g.q.replace(/\s*\(.*$/,'').replace('___',g.a)}:{type:'type',item:g,prompt:g.q,sub:s.h,answer:g.a,say:g.a}}
+function weighted(list,n){const w=list.map(v=>({v,k:Math.random()*(1+(S.box[v.id]===undefined?2:Math.max(0,4-S.box[v.id])))}));return w.sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.v)}
+function start(m){
+const sv=V.filter(v=>v.st===cur);let qs=[];
+if(m==='cards'){R={m,st:cur,deck:shuf(sv),i:0,flip:false,known:0};return render()}
+if(m==='pairs'){const p=shuf(sv).slice(0,6);R={m,st:cur,p,L:shuf(p),Rr:shuf(p),sel:null,got:{},err:0,t0:Date.now()};return render()}
+if(m==='quiz')qs=weighted(sv,10).map(v=>mcFromV(v,sv));
+if(m==='type')qs=weighted(sv,10).map(typeFromV);
+if(m==='gram')qs=shuf(G.filter(g=>g.st===cur)).slice(0,10).map(fromG);
+if(m==='mission'||m==='errors'){let pool=m==='errors'?V.filter(v=>S.box[v.id]!==undefined&&S.box[v.id]<=1):V;
+qs=weighted(pool,m==='errors'?12:8).map((v,k)=>k%2?typeFromV(v):mcFromV(v,V.filter(o=>o.st===v.st)));
+if(m==='mission')qs=shuf(qs.concat(shuf(G).slice(0,2).map(fromG)))}
+R={m,st:cur,qs,i:0,ok:0,xp:0,wrong:[],ans:null};render()}
+function grade(q,given){
+if(q.type==='mc')return{ok:given===q.answer};
+const a=q.answer.split('|'),g=norm(given);
+if(a.some(x=>norm(x)===g))return{ok:true,acc:a.some(hasAcc)};
+if(a.some(x=>bare(x)===bare(given)))return{ok:true,note:'Fast perfekt! Achte auf die Akzente: '+a[0]};
+if(g&&a.some(x=>ART.test(norm(x))&&bare(x).replace(ART,'')===bare(given)))return{ok:false,note:'Artikel vergessen! Lerne Nomen immer mit le, la oder l\'.'};
+return{ok:false}}
+function answer(given){
+const q=R.qs[R.i];if(R.ans)return;const g=grade(q,given);R.ans={given,...g};
+const id=q.item.id;
+if(g.ok){const pts=q.type==='type'?15:10;R.ok++;R.xp+=pts;if(g.acc)S.acc++;if(id[0]==='v')S.box[id]=Math.min(5,(S.box[id]||0)+1)}
+else{R.wrong.push(q);if(id[0]==='v')S.box[id]=0}
+say(q.say);save();render();
+if(g.ok&&q.type==='mc')setTimeout(()=>{if(R&&R.ans&&R.qs[R.i]===q)next()},900)}
+function next(){R.i++;R.ans=null;if(R.i>=R.qs.length)finish();else render()}
+function finish(){
+const tot=R.qs?R.qs.length:0,pct=tot?R.ok/tot:1;let bonus=0;
+if(R.qs){if(R.wrong.length===0&&tot>=5){bonus=30;S.perfect++}
+if(['quiz','type','gram'].includes(R.m)){const n=pct>=1?3:pct>=.8?2:pct>=.6?1:0;if(n>(S.stars[R.st]||0))S.stars[R.st]=n;if(R.m==='gram')S.gram[R.st]=1}}
+R.xp+=bonus;R.bonus=bonus;award(R.xp);S.rounds++;R.newB=checkBadges();save();R.done=true;render()}
+function award(x){touchDay();S.xp+=x;S.today+=x}
+
+function gameView(){
+if(R.done)return resultView();
+if(R.m==='cards')return cardsView();
+if(R.m==='pairs')return pairsView();
+const q=R.qs[R.i],a=R.ans;
+return topbar()+`<div class="wrap game"><div class="row" style="margin:0;justify-content:space-between"><button class="btn ghost" data-a="quit">Abbrechen</button><span class="mute">Aufgabe ${R.i+1} von ${R.qs.length} · +${R.xp} XP</span></div>
+<div class="prog"><i style="width:${R.i/R.qs.length*100}%"></i></div>
+<p class="mute" style="margin:0">${esc(q.sub)}</p>
+<div class="row" style="margin-top:4px"><div class="q">${esc(q.prompt)}</div>${canSpeak&&q.fr?`<button class="spk" data-a="say" data-t="${esc(q.say)}" aria-label="Anhören">${ICON.spk}</button>`:''}</div>
+${q.type==='mc'?`<div class="opts">${q.opts.map(o=>{let c='';if(a){if(o===q.answer)c='ok';else if(o===a.given)c='no'}return `<button class="opt ${c}" data-a="pick" data-t="${esc(o)}" ${a?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`
+:`<form id="tf"><input type="text" id="ti" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="fr" placeholder="Antwort tippen …" ${a?'disabled':''} value="${a?esc(a.given):''}">
+<div class="acc">${['é','è','ê','à','â','ç','ô','î','ï','û','ù','ë','œ',"'"].map(c=>`<button type="button" data-a="ins" data-t="${c}" ${a?'disabled':''}>${c}</button>`).join('')}</div>
+${a?'':'<div class="row"><button class="btn" type="submit">Prüfen</button><button class="btn ghost" type="button" data-a="skip">Weiß ich nicht</button></div>'}</form>`}
+${a?`<div class="fb ${a.ok?'ok':'no'} pop">${a.ok?['Super !','Très bien !','Génial !','Parfait !','Bravo !'][Math.floor(Math.random()*5)]:'Nicht ganz.'} ${!a.ok?`Richtig ist: <b>${esc(q.answer.split('|')[0])}</b>`:''}${a.note?`<div style="font-weight:600;margin-top:4px">${esc(a.note)}</div>`:''}</div>
+${!(a.ok&&q.type==='mc')?'<div class="row"><button class="btn" data-a="next" id="nx">Weiter</button></div>':''}`:''}</div>`}
+function cardsView(){
+const c=R.deck[R.i];if(!c){R.qs=null;R.ok=R.known;R.xp=R.known*3;R.wrong=[];R.bonus=0;award(R.xp);S.rounds++;R.newB=checkBadges();save();R.done=true;return resultView()}
+return topbar()+`<div class="wrap game"><div class="row" style="margin:0;justify-content:space-between"><button class="btn ghost" data-a="quit">Abbrechen</button><span class="mute">Karte ${R.i+1} von ${R.deck.length}</span></div>
+<div class="prog"><i style="width:${R.i/R.deck.length*100}%"></i></div>
+<div class="flash"><div class="fc ${R.flip?'on':''}" data-a="flip"><div class="a">${esc(c.f)}</div><div class="b">${esc(c.d)}</div></div></div>
+<p class="mute" style="text-align:center">Tippe auf die Karte zum Umdrehen.</p>
+<div class="row" style="justify-content:center">${canSpeak?`<button class="spk" data-a="say" data-t="${esc(c.f)}" aria-label="Anhören">${ICON.spk}</button>`:''}
+${R.flip?'<button class="btn ghost" data-a="cno">Nochmal üben</button><button class="btn" data-a="cyes">Gewusst!</button>':'<button class="btn" data-a="flip">Umdrehen</button>'}</div></div>`}
+function pairsView(){
+const left=R.L.filter(p=>!R.got[p.id]).length;
+if(left===0&&!R.fin){R.fin=true;R.qs=null;R.ok=R.p.length;R.wrong=[];R.xp=Math.max(10,R.p.length*8-R.err*3);R.bonus=0;R.secs=Math.round((Date.now()-R.t0)/1000);if(R.err===0)S.perfect++;award(R.xp);S.rounds++;R.newB=checkBadges();save();R.done=true;return resultView()}
+return topbar()+`<div class="wrap game"><div class="row" style="margin:0;justify-content:space-between"><button class="btn ghost" data-a="quit">Abbrechen</button><span class="mute">Noch ${left} Paare · ${R.err} Fehler</span></div>
+<p class="mute">Tippe links ein französisches Wort und rechts die passende Übersetzung.</p>
+<div class="pairs"><div class="col">${R.L.map(p=>`<button class="tile ${R.got[p.id]?'done':''} ${R.sel===p.id?'sel':''}" data-a="pl" data-id="${p.id}">${esc(p.f)}</button>`).join('')}</div>
+<div class="col">${R.Rr.map(p=>`<button class="tile ${R.got[p.id]?'done':''} ${R.bad===p.id?'no':''}" data-a="pr" data-id="${p.id}">${esc(p.d)}</button>`).join('')}</div></div></div>`}
+function resultView(){
+const tot=R.qs?R.qs.length:(R.deck?R.deck.length:R.p.length);
+const msg=R.m==='pairs'?`Alle Paare gefunden in ${R.secs} Sekunden mit ${R.err} Fehlern.`:R.m==='cards'?`${R.known} von ${tot} Karten gewusst.`:`${R.ok} von ${tot} richtig.`;
+return topbar()+`<div class="wrap game"><div class="card pop" style="text-align:center"><h1>${R.ok/tot>=.8?'Bravo !':R.ok/tot>=.5?'Bien joué !':'Continue comme ça !'}</h1>
+<p style="font-size:20px">${esc(msg)}</p><p class="f" style="font-size:34px;color:var(--blue)">+${R.xp} XP</p>
+${R.bonus?'<p><b>Bonus +30 XP für eine Runde ohne Fehler!</b></p>':''}
+${['quiz','type','gram'].includes(R.m)?`<p>Station: ${starsHtml(S.stars[R.st]||0)}</p>`:''}
+${R.newB&&R.newB.length?`<p><b>Neues Abzeichen: ${esc(R.newB.join(', '))}</b></p>`:''}</div>
+${R.wrong&&R.wrong.length?`<div class="card sec"><h3>Das üben wir nochmal</h3><ul class="list">${R.wrong.map(q=>`<li>${esc(q.prompt)} → <b>${esc(q.answer.split('|')[0])}</b></li>`).join('')}</ul></div>`:''}
+<div class="row" style="justify-content:center"><button class="btn" data-a="again">Nochmal spielen</button><button class="btn ghost" data-a="home">Zur Karte</button></div></div>`}
+function nameView(){return `<div class="wrap" style="max-width:560px;padding-top:12vh"><div class="card"><h1>Bienvenue !</h1><p>Deine Reise durch Frankreich beginnt in Lille. Wie heißt du?</p>
+<form id="nf"><input type="text" id="ni" autocomplete="off" maxlength="24" placeholder="Dein Name"><div class="row"><button class="btn" type="submit">Los geht's</button></div></form></div></div>`}
+
+function loginView(){return `<div class="wrap" style="max-width:560px;padding-top:10vh"><div class="card"><h1>Bienvenue !</h1><p>Melde dich an, damit dein Fortschritt online gesichert wird.</p>
+<form id="lf"><input type="email" id="le" autocomplete="username" autocapitalize="off" placeholder="E-Mail" style="width:100%;font:600 20px inherit;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px">
+<input type="password" id="lp" autocomplete="current-password" placeholder="Passwort" style="width:100%;font:600 20px inherit;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:10px">
+${loginMsg?`<div class="fb no">${esc(loginMsg)}</div>`:''}
+<div class="row"><button class="btn" type="submit">Anmelden</button><button class="btn ghost" type="button" data-a="pwreset">Passwort vergessen?</button></div></form></div></div>`}
+function render(){
+if(CLOUD&&!authReady){app.innerHTML='<p style="padding:20px">Lädt …</p>';return}
+if(CLOUD&&!uid){app.innerHTML=loginView();return}
+app.innerHTML=!S.name&&view!=='game'?nameView():view==='home'?home():view==='station'?station():gameView();
+const ti=$('#ti');if(ti&&!ti.disabled)ti.focus();
+const nx=$('#nx');if(nx)nx.focus();
+window.scrollTo(0,view==='game'?0:window.scrollY)}
+
+/* ---------- Ereignisse ---------- */
+let lastM='quiz',confirmOut=false;
+app.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.id==='nf'){const v=$('#ni').value.trim();if(v){S.name=v;save();view='home';render()}}
+if(e.target.id==='lf'){const em=$('#le').value.trim(),pw=$('#lp').value;if(!em||!pw)return;loginMsg='';const bt=e.target.querySelector('[type=submit]');bt.disabled=true;bt.textContent='Moment …';
+FB.login(em,pw).catch(err=>{loginMsg=authErr(err.code||String(err));render();const le=$('#le');if(le)le.value=em})}
+if(e.target.id==='tf'){const v=$('#ti').value;if(v.trim())answer(v)}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+if(a==='home'){view='home';R=null;render();window.scrollTo(0,0)}
+else if(a==='st'){cur=+b.dataset.i;view='station';render();window.scrollTo(0,0)}
+else if(a==='play'){lastM=b.dataset.m;view='game';start(lastM)}
+else if(a==='mission'||a==='errors'){lastM=a;view='game';start(a)}
+else if(a==='again'){view='game';start(lastM)}
+else if(a==='quit'){view=lastM==='mission'||lastM==='errors'?'home':'station';R=null;render()}
+else if(a==='say')say(b.dataset.t);
+else if(a==='pick')answer(b.dataset.t);
+else if(a==='skip')answer('');
+else if(a==='next')next();
+else if(a==='ins'){const t=$('#ti');const s=t.selectionStart??t.value.length,en=t.selectionEnd??s;t.value=t.value.slice(0,s)+b.dataset.t+t.value.slice(en);t.focus();t.setSelectionRange(s+1,s+1)}
+else if(a==='flip'){R.flip=!R.flip;if(R.flip)say(R.deck[R.i].f);render()}
+else if(a==='cyes'||a==='cno'){const id=R.deck[R.i].id;if(a==='cyes'){R.known++;S.box[id]=Math.min(5,(S.box[id]||0)+1)}else{S.box[id]=0;R.deck.push(R.deck[R.i]);if(R.deck.length>40)R.deck.pop()}save();R.i++;R.flip=false;render()}
+else if(a==='pl'){R.sel=b.dataset.id;R.bad=null;const p=V.find(v=>v.id===R.sel);if(p)say(p.f);render()}
+else if(a==='pr'){if(!R.sel)return toast('Tippe zuerst links ein französisches Wort.');const id=b.dataset.id;
+if(id===R.sel){R.got[id]=1;S.box[id]=Math.min(5,(S.box[id]||0)+1);R.sel=null;R.bad=null}else{R.err++;R.bad=id}save();render()}
+else if(a==='sound'){S.sound=!S.sound;save();render()}
+else if(a==='logout'){if(sync!=='ok'&&!confirmOut){confirmOut=true;toast('Noch nicht alles online gesichert. Nochmal tippen zum Abmelden.');return}confirmOut=false;FB.logout().then(()=>{S=blank();try{localStorage.removeItem(KEY)}catch(e){}view='home';R=null;render()})}
+else if(a==='pwreset'){const em=$('#le').value.trim();if(!em)return toast('Bitte zuerst die E-Mail eintragen.');FB.reset(em).then(()=>toast('E-Mail zum Zurücksetzen wurde verschickt.'),err=>toast(authErr(err.code||'')))}
+else if(a==='rename'){S.name='';save();render()}
+else if(a==='export'){S.bak=today();save();const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));let t=$('#imp');if(!t){render();t=$('#imp')}t.value=code;
+try{navigator.clipboard.writeText(code).then(()=>toast('Code kopiert!'),()=>{t.select();toast('Code markiert – bitte kopieren.')})}catch(err){t.select();toast('Code markiert – bitte kopieren.')}}
+else if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(typeof o.xp!=='number')throw 0;S=Object.assign(blank(),o);save();render();toast('Fortschritt geladen!')}catch(err){toast('Dieser Code funktioniert leider nicht.')}}});
+app.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-a]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+if(e.key==='Enter'&&R&&R.ans&&e.target.id!=='ti'&&!e.target.closest('button')){next()}});
+render();
+}
+</script>
+</body>
+</html>
