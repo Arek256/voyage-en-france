@@ -67,7 +67,9 @@ return `<h1>${esc(S.name||'Ohne Namen')}</h1><p class="mute" style="margin:4px 0
 <div class="grid"><div class="k"><span>Zuletzt geübt</span><b>${ago(S.seen)}</b><span>${when(S.seen)}${dv[0]?' · '+esc(dv[0][0]):''}</span></div>
 <div class="k"><span>Tage am Stück</span><b>${streak}</b><span>${act7} von 7 Tagen geübt</span></div>
 <div class="k"><span>XP diese Woche</span><b>${week}</b><span>gesamt ${xp} XP</span></div>
-<div class="k"><span>Wörter sicher</span><b>${Object.values(box).filter(b=>b>=3).length}</b><span>von ${ST.reduce((a,s)=>a+s.v.length,0)} · ${Object.keys(S.badges||{}).length} Abzeichen</span></div></div>
+<div class="k"><span>Wörter sicher</span><b>${Object.keys(box).filter(k=>k[0]==='v'&&box[k]>=3).length}</b><span>von ${ST.reduce((a,s)=>a+s.v.length,0)} · ${Object.keys(S.badges||{}).length} Abzeichen</span></div>
+<div class="k"><span>Probe-Klassenarbeit</span><b>${S.examLast?S.examLast.p+' %':'–'}</b><span>${S.examLast?'zuletzt am '+esc(S.examLast.d):'noch nicht gemacht'}${S.exam?' · Arbeit am '+esc(S.exam.split('-').reverse().join('.')):''}</span></div>
+<div class="k"><span>Heute fällig</span><b>${Object.keys(S.due||{}).filter(k=>S.due[k]<=new Date().toISOString().slice(0,10)).length}</b><span>Wiederholungen offen</span></div></div>
 <div class="card"><h2>Übungskalender (letzte 4 Wochen)</h2><div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div></div>
 <div class="card"><h2>Geräte</h2>${dv.length?`<table>${dv.map(([n,ts])=>`<tr><td><b>${esc(n)}</b></td><td>${when(ts)}</td><td class="mute">${ago(ts)}</td></tr>`).join('')}</table>`:'<p class="mute">Noch keine Geräte erfasst (kommt mit der nächsten Übung).</p>'}</div>
 <div class="card"><h2>Fortschritt je Station</h2><table>${rows}</table></div>
