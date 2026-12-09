@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Français">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="content.js"></script>
+<script src="content.js?v=20261209c"></script>
 <script src="config.js"></script>
 <script type="module" src="fb.js"></script>
 <style>
@@ -123,7 +123,7 @@ const authErr=c=>/invalid-credential|wrong-password|user-not-found|invalid-email
 function cloudStart(){if(!CLOUD||cloudStart.done)return;cloudStart.done=true;try{FB.init(CLOUD);FB.onUser(async u=>{
  if(u){uid=u.uid;email=u.email||'';sync='busy';
   if(S.owner&&S.owner!==uid)S=blank();
-  try{const d=await FB.load(uid);if(d&&d.s){const r=JSON.parse(d.s);if(!S.owner||(r.upd||0)>=(S.upd||0))S=Object.assign(blank(),r)}mig();
+  try{const d=await FB.load(uid);if(d&&d.s){const r=JSON.parse(d.s);if(!S.owner||(r.upd||0)>=(S.upd||0))S=Object.assign(blank(),r)}mig();if(canSpeak)pickVoice();
    S.owner=uid;seenNow();save();authReady=true;render()}
   catch(e){S.owner=S.owner||uid;store();sync='err';authReady=true;render()}}
  else{uid=null;authReady=true;render()}})}catch(e){cloudFail()}}
@@ -188,8 +188,14 @@ function diag(ans,given){if(!given||!given.trim())return '';let best='';
 const ART=/^(les|le|la|une|un|des)\s+|^l'/;
 const canSpeak='speechSynthesis' in window;
 let frVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}}
-if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+/* Beste französische Stimme wählen: neuronale/Online-Stimmen bevorzugen, Spaßstimmen (iOS) meiden */
+const frVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang))}catch(e){return[]}};
+function vScore(v){const n=v.name+' '+v.voiceURI;let k=0;if(/^fr[-_]FR/i.test(v.lang))k+=5;else if(/^fr[-_]CA/i.test(v.lang))k+=1;
+ if(/Natural|Neural|Online/i.test(n))k+=12;if(/Google/i.test(n))k+=9;if(/premium|enhanced|verbessert|siri/i.test(n))k+=8;
+ if(/Am[ée]lie|Thomas|Audrey|Aur[ée]lie|Marie|Denise|Henri|Vivienne|Remy|Eloise/i.test(n))k+=3;
+ if(/eloquence|Jacques|Grandma|Grandpa|Grand-m|Grand-p|Eddy|Flo\b|Reed|Rocko|Sandy|Shelley|Bad News|Bells|Bubbles|Albert|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox/i.test(n))k-=20;return k}
+function pickVoice(){const vs=frVoices();frVoice=(S.voice&&vs.find(v=>v.voiceURI===S.voice))||vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=()=>{pickVoice();if(typeof view!=='undefined'&&view==='home'&&!document.activeElement.matches('input,textarea,select'))render()}}catch(e){}}
 function say(t){if(!canSpeak||!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/___/g,'…'));u.lang='fr-FR';u.rate=.85;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u)}catch(e){}}
 const ICON={
 spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -231,7 +237,7 @@ ${due?`<button class="btn ghost" data-a="errors" style="background:rgba(255,255,
 <p class="mute" style="font-size:14px;margin-top:10px">Passend zu deinem Schulbuch: Unité 1. Weitere Stationen kommen dazu.</p></div>
 <div class="sec"><h2>Abzeichen</h2><div class="badges">${BD.map((b,i)=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${ICON.medal(['#ff5a4e','#ffcf33','#17a865','#2340d8'][i%4])}${esc(b[1])}<div class="mute" style="font-size:13px;font-weight:600">${esc(b[2])}</div></div>`).join('')}</div></div>
 <div class="sec card"><h3>Einstellungen & Sicherung</h3>
-<div class="row">${canSpeak?`<button class="btn ghost" data-a="sound">Aussprache: ${S.sound?'an':'aus'}</button>`:''}<button class="btn ghost" data-a="rename">Namen ändern</button>${uid?'<button class="btn ghost" data-a="logout">Abmelden</button>':''}<button class="btn ghost" data-a="export">Fortschritt kopieren</button></div>
+<div class="row">${canSpeak?`<button class="btn ghost" data-a="sound">Aussprache: ${S.sound?'an':'aus'}</button>`:''}${canSpeak&&frVoices().length>1?`<select id="vsel" style="font:600 16px inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:100%">${frVoices().sort((a,b)=>vScore(b)-vScore(a)).map(v=>`<option value="${esc(v.voiceURI)}" ${frVoice&&frVoice.voiceURI===v.voiceURI?'selected':''}>Stimme: ${esc(v.name)}</option>`).join('')}</select><button class="btn ghost" data-a="say" data-t="Bonjour ! Je m'appelle Liliana et j'habite en Allemagne.">Stimme anhören</button>`:''}<button class="btn ghost" data-a="rename">Namen ändern</button>${canSpeak&&!frVoices().length?'<p class="mute" style="font-size:14px;width:100%;margin:4px 0">Auf diesem Gerät ist keine französische Stimme installiert, deshalb klingt die Aussprache falsch. Am PC hilft der Browser Microsoft Edge oder eine französische Sprache in den Windows-Einstellungen.</p>':''}${uid?'<button class="btn ghost" data-a="logout">Abmelden</button>':''}<button class="btn ghost" data-a="export">Fortschritt kopieren</button></div>
 <label class="row" style="font-weight:700">Klassenarbeit am <input type="date" id="exd" value="${esc(S.exam||'')}" style="font:600 18px inherit;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></label>
 ${uid?`<p style="font-size:14px"><b>Angemeldet als ${esc(email)}.</b> <span id="sync">${esc(syncText())}</span>. Melde dich auf einem anderen Gerät genauso an, dann geht es dort weiter.</p>`:''}<p class="mute" style="font-size:14px">${uid?'Zusätzlich liegt eine Kopie auf diesem Gerät.':'Dein Fortschritt wird nur auf diesem Gerät gespeichert.'} Mit „Fortschritt kopieren“ bekommst du einen Code, den du auf einem anderen Gerät hier einfügen kannst.</p>
 <textarea id="imp" placeholder="Fortschritts-Code hier einfügen"></textarea><div class="row"><button class="btn ghost" data-a="import">Code laden</button></div></div></div>`}
@@ -399,7 +405,7 @@ else if(a==='rename'){S.name='';save();render()}
 else if(a==='export'){S.bak=today();save();const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));let t=$('#imp');if(!t){render();t=$('#imp')}t.value=code;
 try{navigator.clipboard.writeText(code).then(()=>toast('Code kopiert!'),()=>{t.select();toast('Code markiert – bitte kopieren.')})}catch(err){t.select();toast('Code markiert – bitte kopieren.')}}
 else if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(typeof o.xp!=='number')throw 0;S=Object.assign(blank(),o);mig();save();render();toast('Fortschritt geladen!')}catch(err){toast('Dieser Code funktioniert leider nicht.')}}});
-app.addEventListener('change',e=>{if(e.target.id==='exd'){S.exam=e.target.value||'';save();render()}});
+app.addEventListener('change',e=>{if(e.target.id==='exd'){S.exam=e.target.value||'';save();render()}if(e.target.id==='vsel'){S.voice=e.target.value;pickVoice();save();say('Bonjour ! Ça va ?')}});
 app.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-a]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 if(e.key==='Enter'&&R&&R.intro&&e.target.id!=='nx'){R.intro=false;render();return}
 if(e.key==='Enter'&&R&&R.ans&&e.target.id!=='ti'&&!e.target.closest('button')){next()}});
