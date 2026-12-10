@@ -61,3 +61,31 @@ const X=[
 [["Ich wohne bei meiner Großmutter.","J'habite chez ma grand-mère."],["Während der Ferien bin ich (Liliana) nach Tunesien gefahren.","Pendant les vacances, je suis allée en Tunisie.|Pendant les vacances, je suis partie en Tunisie.|Je suis allée en Tunisie pendant les vacances.|Je suis partie en Tunisie pendant les vacances."],["Wir picknicken am Meer.","Nous faisons un pique-nique au bord de la mer.|On fait un pique-nique au bord de la mer."],["Hammamet liegt in der Nähe von Tunis.","Hammamet se trouve près de Tunis.|Hammamet est près de Tunis."],["Ich bin mit meinen Cousins am Strand.","Je suis à la plage avec mes cousins."],["Ich stehe gegen sieben Uhr auf.","Je me lève vers sept heures.|Je me lève vers 7 heures.|Je me lève vers 7h."],["Da es regnet, nehme ich den Bus.","Comme il pleut, je prends le bus."],["Wir bleiben bis zum Abend.","Nous restons jusqu'au soir.|On reste jusqu'au soir."]]];
 window.ST.forEach((s,i)=>{if(s.g&&R[i])s.g.r=R[i];if(X[i])s.sx=X[i]});
 })();
+
+/* Verben-Trainer: Präsensformen (je…ils), Partizip, Hilfsverb (a=avoir, e=être), r=reflexiv, st=Station */
+window.VB=[
+{i:'se lever',d:'aufstehen',r:1,x:'e',p:'levé',st:1,f:['lève','lèves','lève','levons','levez','lèvent']},
+{i:'se coucher',d:'ins Bett gehen',r:1,x:'e',p:'couché',st:1,f:['couche','couches','couche','couchons','couchez','couchent']},
+{i:'se dépêcher',d:'sich beeilen',r:1,x:'e',p:'dépêché',st:1,f:['dépêche','dépêches','dépêche','dépêchons','dépêchez','dépêchent']},
+{i:"s'amuser",d:'Spaß haben',r:1,x:'e',p:'amusé',st:4,f:['amuse','amuses','amuse','amusons','amusez','amusent']},
+{i:"s'entraîner",d:'trainieren',r:1,x:'e',p:'entraîné',st:1,f:['entraîne','entraînes','entraîne','entraînons','entraînez','entraînent']},
+{i:'se baigner',d:'baden',r:1,x:'e',p:'baigné',st:4,f:['baigne','baignes','baigne','baignons','baignez','baignent']},
+{i:'se déguiser',d:'sich verkleiden',r:1,x:'e',p:'déguisé',st:4,f:['déguise','déguises','déguise','déguisons','déguisez','déguisent']},
+{i:'ouvrir',d:'öffnen',x:'a',p:'ouvert',st:5,f:['ouvre','ouvres','ouvre','ouvrons','ouvrez','ouvrent']},
+{i:'découvrir',d:'entdecken',x:'a',p:'découvert',st:5,f:['découvre','découvres','découvre','découvrons','découvrez','découvrent']},
+{i:'offrir',d:'schenken',x:'a',p:'offert',st:5,f:['offre','offres','offre','offrons','offrez','offrent']},
+{i:'partir',d:'weggehen / abfahren',x:'e',p:'parti',st:5,f:['pars','pars','part','partons','partez','partent']},
+{i:'sortir',d:'ausgehen',x:'e',p:'sorti',st:5,f:['sors','sors','sort','sortons','sortez','sortent']},
+{i:'finir',d:'beenden',x:'a',p:'fini',st:6,f:['finis','finis','finit','finissons','finissez','finissent']},
+{i:'choisir',d:'auswählen',x:'a',p:'choisi',st:6,f:['choisis','choisis','choisit','choisissons','choisissez','choisissent']},
+{i:'réussir',d:'schaffen',x:'a',p:'réussi',st:6,f:['réussis','réussis','réussit','réussissons','réussissez','réussissent']},
+{i:'venir',d:'kommen',x:'e',p:'venu',st:6,f:['viens','viens','vient','venons','venez','viennent']},
+{i:'devenir',d:'werden',x:'e',p:'devenu',st:6,f:['deviens','deviens','devient','devenons','devenez','deviennent']},
+{i:'mettre',d:'legen / anziehen / brauchen',x:'a',p:'mis',st:2,f:['mets','mets','met','mettons','mettez','mettent']},
+{i:'jeter',d:'werfen',x:'a',p:'jeté',st:3,f:['jette','jettes','jette','jetons','jetez','jettent']},
+{i:'avoir',d:'haben',x:'a',p:'eu',st:2,f:['ai','as','a','avons','avez','ont']},
+{i:'être',d:'sein',x:'a',p:'été',st:1,f:['suis','es','est','sommes','êtes','sont']},
+{i:'aller',d:'gehen / fahren',x:'e',p:'allé',st:3,f:['vais','vas','va','allons','allez','vont']},
+{i:'faire',d:'machen',x:'a',p:'fait',st:1,f:['fais','fais','fait','faisons','faites','font']},
+{i:'prendre',d:'nehmen',x:'a',p:'pris',st:2,f:['prends','prends','prend','prenons','prenez','prennent']}
+];

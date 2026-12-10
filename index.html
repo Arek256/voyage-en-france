@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Français">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="content.js?v=20261209c"></script>
+<script src="content.js?v=20261210a"></script>
 <script src="config.js"></script>
 <script type="module" src="fb.js"></script>
 <style>
@@ -98,7 +98,20 @@ const ST=window.ST||[];
 const V=[],G=[];
 const X=[];
 ST.forEach((s,si)=>{s.v.forEach((p,i)=>V.push({id:'v'+si+'-'+i,f:p[0],d:p[1],st:si}));if(s.g)s.g.q.forEach((p,i)=>G.push({id:'g'+si+'-'+i,q:p[0],a:p[1],o:p[2],st:si}));(s.sx||[]).forEach((p,i)=>X.push({id:'s'+si+'-'+i,d:p[0],f:p[1],st:si}))});
-const ALL=V.concat(G,X);
+/* Verben-Trainer: Formen aus VB erzeugen (Präsens + passé composé, je…ils) */
+const VB=window.VB||[],K=[];
+const PRS=[['je','me'],['tu','te'],['il','se'],['nous','nous'],['vous','vous'],['ils','se']],PCS=[['je','me'],['tu','te'],['elle','se'],['nous','nous'],['vous','vous'],['elles','se']];
+const AV=['ai','as','a','avons','avez','ont'],ET=['suis','es','est','sommes','êtes','sont'],ENDS=[['e',''],['','e'],['e'],['s','es'],['s','es','','e'],['es']];
+const voc=w=>/^[aeiouhéèêâîôû]/i.test(w);
+const joinP=(su,rf,fo)=>rf?su+' '+(voc(fo)&&rf!=='nous'&&rf!=='vous'?rf[0]+"'"+fo:rf+' '+fo):(su==='je'&&voc(fo)?"j'"+fo:su+' '+fo);
+VB.forEach((v,vi)=>{
+ const pr=PRS.map((P,k)=>joinP(P[0],v.r?P[1]:null,v.f[k]));
+ const ee=v.r||v.x==='e';
+ const pc=PCS.map((P,k)=>ee?ENDS[k].map(e=>joinP(P[0],v.r?P[1]:null,ET[k])+' '+v.p+e).join('|'):joinP(P[0],null,AV[k])+' '+v.p);
+ const rp='Präsens von '+v.i+': '+pr.join(' · '),rc='passé composé '+(ee?'mit être, Partizip angleichen':'mit avoir')+': '+pc.map(x=>x.split('|')[0]).join(' · ');
+ pr.forEach((a,k)=>K.push({id:'k'+vi+'-p'+k,q:PRS[k][0]+' · '+v.i+' · Präsens',a,st:v.st,vb:vi,t:'p',rule:rp}));
+ pc.forEach((a,k)=>K.push({id:'k'+vi+'-c'+k,q:PCS[k][0]+' · '+v.i+' · passé composé',a,st:v.st,vb:vi,t:'c',rule:rc}))});
+const ALL=V.concat(G,X,K);
 
 /* ---------- Speicher ---------- */
 const KEY='voyage-fr-v1';
@@ -142,7 +155,7 @@ function rate(id,ok){S.due=S.due||{};const b=S.box[id];
  if(!ok){S.box[id]=0;S.due[id]=today();return}
  if(b===undefined||isDue(id)){S.box[id]=Math.min(5,(b||0)+1);S.due[id]=addDays(IV[S.box[id]])}}
 const dueList=()=>ALL.filter(it=>isDue(it.id)).sort((a,b)=>(S.due[a.id]||'').localeCompare(S.due[b.id]||'')||(S.box[a.id]-S.box[b.id]));
-const ORD={v:0,g:1,s:2};
+const ORD={g:0,k:1,s:2,v:3};
 const freshList=()=>ALL.filter(it=>S.box[it.id]===undefined).sort((a,b)=>a.st-b.st||ORD[a.id[0]]-ORD[b.id[0]]);
 function examDays(){if(!S.exam)return null;const a=new Date(S.exam+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((a-b)/864e5)}
 
@@ -227,11 +240,13 @@ ${S.name?`<h1>Salut ${esc(S.name)} !</h1>`:''}
 ${cloudDown?'<div class="fb no">Keine Verbindung zum Online-Speicher. Du kannst trotzdem üben, gespeichert wird erst einmal nur auf diesem Gerät.</div>':''}
 ${!canStore?'<div class="fb no">Dieser Browser erlaubt gerade kein Speichern. Dein Fortschritt geht beim Schließen verloren (privater Modus?).</div>':S.xp>=50&&(!S.bak||(Date.now()-new Date(S.bak).getTime())>6*864e5)?'<div class="fb ok row" style="justify-content:space-between;margin-top:12px"><span>Zeit für eine Sicherung deines Fortschritts! So geht nichts verloren.</span><button class="btn" data-a="export">Sicherungscode kopieren</button></div>':''}
 <div class="hero"><div class="card map">${mapSvg()}</div>
-<div class="card mission"><div><h2>Mission du jour</h2><p style="margin-top:8px">${dn?`Heute fällig: <b>${dn}</b> ${dn===1?'Wiederholung':'Wiederholungen'}.`:'Heute ist nichts zum Wiederholen fällig.'}${fr?' Dazu kommt Neues aus der nächsten Station.':''} Alles gemischt, damit es hängen bleibt.</p></div>
-<div class="stats"><div class="stat"><b>${S.today}</b>XP heute</div><div class="stat"><b>${mastered()}</b>von ${V.length} Wörtern sicher</div><div class="stat"><b>${L.need}</b>XP bis Level ${L.l+1}</div></div>
+<div class="card mission"><div><h2>Mission du jour</h2><p style="margin-top:8px">${dn?`Heute fällig: <b>${dn}</b> ${dn===1?'Wiederholung':'Wiederholungen'}.`:'Heute ist nichts zum Wiederholen fällig.'}${fr?' Dazu kommt Neues aus der nächsten Station.':''} Vor allem Verben, Grammatik und Sätze, dazu ein paar Vokabeln.</p></div>
+<div class="stats"><div class="stat"><b>${S.today}</b>XP heute</div><div class="stat"><b>${K.filter(k=>(S.box[k.id]||0)>=3).length}</b>von ${K.length} Verbformen sicher</div><div class="stat"><b>${L.need}</b>XP bis Level ${L.l+1}</div></div>
 <button class="big" data-a="mission">Mission starten</button>
 ${due?`<button class="btn ghost" data-a="errors" style="background:rgba(255,255,255,.2);color:#fff">Fehler-Training (${due})</button>`:''}</div></div>
-<div class="sec card exam"><div class="row" style="justify-content:space-between;margin:0"><div><h2>Probe-Klassenarbeit</h2><p class="mute" style="margin:4px 0 0">${ed===null?'Trag unten bei den Einstellungen das Datum deiner Klassenarbeit ein.':ed>1?`Noch <b>${ed} Tage</b> bis zur Klassenarbeit.`:ed===1?'<b>Morgen</b> ist die Klassenarbeit. Du schaffst das!':ed===0?'<b>Heute</b> ist die Klassenarbeit. Bonne chance !':'Die Klassenarbeit ist vorbei. Trag das nächste Datum ein.'} 30 gemischte Aufgaben aus allen Stationen, so wie in der echten Arbeit.</p></div>
+<div class="sec card"><div class="row" style="justify-content:space-between;margin:0"><div><h2>Verben-Trainer</h2><p class="mute" style="margin:4px 0 0">Konjugieren wie im Unterricht: ${VB.length} Verben aus Unité 1 im Präsens und passé composé, immer die ganze Reihe von je bis ils.</p></div>
+<button class="btn" data-a="konjall">Verben üben</button></div></div>
+<div class="sec card exam"><div class="row" style="justify-content:space-between;margin:0"><div><h2>Probe-Klassenarbeit</h2><p class="mute" style="margin:4px 0 0">${ed===null?'Trag unten bei den Einstellungen das Datum deiner Klassenarbeit ein.':ed>1?`Noch <b>${ed} Tage</b> bis zur Klassenarbeit.`:ed===1?'<b>Morgen</b> ist die Klassenarbeit. Du schaffst das!':ed===0?'<b>Heute</b> ist die Klassenarbeit. Bonne chance !':'Die Klassenarbeit ist vorbei. Trag das nächste Datum ein.'} Rund 30 gemischte Aufgaben aus allen Stationen, so wie in der echten Arbeit.</p></div>
 <button class="btn" data-a="exam">Probe starten</button></div>${S.examLast?`<p class="mute" style="font-size:14px;margin-bottom:0">Letzte Probe: ${S.examLast.p} % richtig (${esc(S.examLast.d)})</p>`:''}</div>
 <div class="sec"><h2>Die Stationen deiner Reise</h2><div class="grid">${ST.map((s,i)=>{const sv=s.v.length,m=s.v.filter((_,j)=>(S.box['v'+i+'-'+j]||0)>=3).length;return `<button class="st" data-a="st" data-i="${i}"><small>Station ${i+1} · ${esc(s.c)}</small><h3>${esc(s.t)}</h3><span class="mute">${esc(s.s)}</span>${starsHtml(S.stars[i]||0)}<small>${m} von ${sv} Wörtern sicher</small></button>`}).join('')}</div>
 <p class="mute" style="font-size:14px;margin-top:10px">Passend zu deinem Schulbuch: Unité 1. Weitere Stationen kommen dazu.</p></div>
@@ -243,9 +258,11 @@ ${uid?`<p style="font-size:14px"><b>Angemeldet als ${esc(email)}.</b> <span id="
 <textarea id="imp" placeholder="Fortschritts-Code hier einfügen"></textarea><div class="row"><button class="btn ghost" data-a="import">Code laden</button></div></div></div>`}
 function station(){
 const s=ST[cur],i=cur;
-const M=[['cards','Karteikarten','Wörter ansehen, umdrehen, anhören'],['quiz','Quiz','Wähle die richtige Übersetzung'],['type','Schreiben','Tippe das französische Wort, mit Akzenten'],['pairs','Paare finden','Verbinde Französisch und Deutsch']];
+const M=[],sv=VB.filter(v=>v.st===i);
 if(s.g)M.push(['gram','Grammatik',s.g.n]);
+if(sv.length)M.push(['konj','Konjugieren',sv.map(v=>v.i).join(', ')]);
 if(s.sx&&s.sx.length)M.push(['sent','Sätze',canDict()?'Übersetzen und Hördiktat':'Ganze Sätze übersetzen']);
+M.push(['type','Wörter schreiben','Tippe das französische Wort, mit Akzenten'],['quiz','Wörter-Quiz','Wähle die richtige Übersetzung'],['cards','Karteikarten','Wörter ansehen, umdrehen, anhören'],['pairs','Paare finden','Verbinde Französisch und Deutsch']);
 return topbar()+`<div class="wrap"><button class="btn ghost" data-a="home">← Zur Karte</button>
 <div class="row" style="margin-top:16px"><div><small class="mute">Station ${i+1} · ${esc(s.c)}</small><h1>${esc(s.t)}</h1><p class="mute" style="margin:4px 0 0">${esc(s.s)}</p></div>${starsHtml(S.stars[i]||0)}</div>
 <div class="modes">${M.map(m=>`<button class="mode" data-a="play" data-m="${m[0]}"><b>${m[1]}</b><span class="mute">${esc(m[2])}</span></button>`).join('')}</div>
@@ -257,20 +274,31 @@ function mcFromV(v,pool){const fr=Math.random()<.5;const others=shuf(pool.filter
 return{type:'mc',item:v,prompt:fr?v.f:v.d,sub:fr?'Was heißt das auf Deutsch?':'Was heißt das auf Französisch?',fr,answer:fr?v.d:v.f,opts:shuf([v,...others].map(o=>fr?o.d:o.f)),say:v.f}}
 function typeFromV(v){return{type:'type',item:v,prompt:v.d,sub:'Schreibe auf Französisch:',answer:v.f,say:v.f}}
 function fromG(g){const s=ST[g.st].g;return g.o?{type:'mc',item:g,prompt:g.q,sub:s.h,answer:g.a,opts:shuf(g.o),say:g.q.replace(/\s*\(.*$/,'').replace('___',g.a)}:{type:'type',item:g,prompt:g.q,sub:s.h,answer:g.a,say:g.a}}
+function konjFromK(k){return{type:'type',item:k,prompt:k.q,sub:'Konjugiere (mit Pronomen):',answer:k.a,say:k.a.split('|')[0]}}
 function sentFromX(x){return{type:'type',item:x,prompt:x.d,sub:'Übersetze ins Französische:',answer:x.f,say:x.f.split('|')[0]}}
 function dictFromX(x){return{type:'type',item:x,prompt:'Hör zu und schreib den Satz auf.',sub:'Hördiktat – tippe auf den Lautsprecher, um ihn nochmal zu hören',answer:x.f,say:x.f.split('|')[0],fr:true,dict:true}}
 const canDict=()=>canSpeak&&S.sound&&!!frVoice;
 function qFor(it){const k=it.id[0],b=S.box[it.id]||0;
  if(k==='v')return b>=2||Math.random()<.5?typeFromV(it):mcFromV(it,V.filter(o=>o.st===it.st));
  if(k==='g')return fromG(it);
+ if(k==='k')return konjFromK(it);
  return canDict()&&b>=1&&Math.random()<.4?dictFromX(it):sentFromX(it)}
-function missionItems(){const pick=dueList().slice(0,12);
- if(pick.length<12){const f=freshList().slice(0,Math.min(6,12-pick.length));pick.push(...f)}
- if(pick.length<10){const rest=ALL.filter(it=>!pick.includes(it));pick.push(...weighted(rest,10-pick.length))}
+/* Mission: vor allem aktive Aufgaben (Verben, Grammatik, Sätze), Vokabeln nur als kleiner Anteil */
+const act=it=>it.id[0]!=='v';
+function missionItems(){const due=dueList();const pick=due.filter(act).slice(0,9).concat(due.filter(it=>!act(it)).slice(0,3));
+ if(pick.length<12){const fr=freshList(),fa=fr.filter(act),m=fa.length?Math.min(...fa.map(i=>i.st)):0;
+  pick.push(...shuf(fa.filter(i=>i.st<=m+2)).slice(0,Math.min(6,12-pick.length)));
+  if(pick.length<12)pick.push(...fr.filter(it=>!act(it)).slice(0,Math.min(2,12-pick.length)))}
+ if(pick.length<10){const rest=ALL.filter(it=>act(it)&&!pick.includes(it));pick.push(...weighted(rest,10-pick.length))}
  return shuf(pick)}
+/* Konjugationsrunde: 2 Verben, jeweils eine ganze Zeitform (je…ils) wie im Unterricht */
+function konjItems(vs){const sc=vs.map(vi=>({vi,k:Math.random()*3+K.filter(x=>x.vb===vi).reduce((a,x)=>a+(S.box[x.id]===undefined?1.5:Math.max(0,3-S.box[x.id])),0)}));
+ const two=sc.sort((a,b)=>b.k-a.k).slice(0,2).map(x=>x.vi);const out=[];
+ two.forEach(vi=>{const w=t=>K.filter(x=>x.vb===vi&&x.t===t).reduce((a,x)=>a+(S.box[x.id]===undefined?1.5:Math.max(0,3-S.box[x.id])),0)+Math.random();
+  const t=w('p')>=w('c')?'p':'c';out.push(...K.filter(x=>x.vb===vi&&x.t===t))});return out}
 function examItems(){const out=[];ST.forEach((s,si)=>{const g=G.filter(x=>x.st===si),x=X.filter(x=>x.st===si);
  const gt=g.filter(q=>!q.o);out.push(...weighted(gt.length?gt:g,1),...weighted(g.filter(q=>q.o),1),...weighted(x,1))});
- return shuf(out.concat(weighted(V,6)))}
+ return shuf(out.concat(weighted(V,4),weighted(K,6)))}
 function weighted(list,n){const w=list.map(v=>({v,k:Math.random()*(1+(S.box[v.id]===undefined?2:Math.max(0,4-S.box[v.id])))}));return w.sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.v)}
 function start(m){
 const sv=V.filter(v=>v.st===cur);let qs=[];
@@ -281,8 +309,9 @@ if(m==='type')qs=weighted(sv,10).map(typeFromV);
 if(m==='gram')qs=weighted(G.filter(g=>g.st===cur),10).map(fromG);
 if(m==='sent')qs=weighted(X.filter(x=>x.st===cur),8).map((x,k)=>canDict()&&k%3===2?dictFromX(x):sentFromX(x));
 if(m==='mission')qs=missionItems().map(qFor);
+if(m==='konj'||m==='konjall'){const vs=VB.map((v,i)=>i).filter(i=>m==='konjall'||VB[i].st===cur);qs=konjItems(vs).map(konjFromK)}
 if(m==='errors')qs=shuf(ALL.filter(it=>S.box[it.id]===0)).slice(0,12).map(qFor);
-if(m==='exam')qs=examItems().map(it=>it.id[0]==='v'?typeFromV(it):it.id[0]==='s'?sentFromX(it):fromG(it));
+if(m==='exam')qs=examItems().map(it=>it.id[0]==='v'?typeFromV(it):it.id[0]==='s'?sentFromX(it):it.id[0]==='k'?konjFromK(it):fromG(it));
 R={m,st:cur,qs,i:0,ok:0,xp:0,wrong:[],ans:null,res:[],intro:m==='gram'&&!!(ST[cur].g&&ST[cur].g.r)};render()}
 function grade(q,given){
 if(q.type==='mc')return{ok:given===q.answer};
@@ -295,14 +324,14 @@ function answer(given){
 const q=R.qs[R.i];if(R.ans)return;const g=grade(q,given);R.ans={given,...g};
 const id=q.item.id;rate(id,g.ok);R.res.push({st:q.item.st,ok:g.ok});
 if(g.ok){const pts=q.type==='type'?(id[0]==='s'?20:15):10;R.ok++;R.xp+=pts;if(g.acc)S.acc++}
-else{R.wrong.push(q);if(q.type==='type'&&!g.note)R.ans.note=diag(q.answer,given);if(id[0]!=='v'&&ST[q.item.st].g)R.ans.rule=ST[q.item.st].g.h}
+else{R.wrong.push(q);if(q.type==='type'&&!g.note)R.ans.note=diag(q.answer,given);if(id[0]==='k')R.ans.rule=q.item.rule;else if(id[0]!=='v'&&ST[q.item.st].g)R.ans.rule=ST[q.item.st].g.h}
 say(q.say);save();render();
 if(g.ok&&q.type==='mc'&&R.m!=='exam')setTimeout(()=>{if(R&&R.ans&&R.qs[R.i]===q)next()},900)}
 function next(){R.i++;R.ans=null;if(R.i>=R.qs.length)finish();else render()}
 function finish(){
 const tot=R.qs?R.qs.length:0,pct=tot?R.ok/tot:1;let bonus=0;
 if(R.qs){if(R.wrong.length===0&&tot>=5){bonus=30;S.perfect++}
-if(['quiz','type','gram','sent'].includes(R.m)){const n=pct>=1?3:pct>=.8?2:pct>=.6?1:0;if(n>(S.stars[R.st]||0))S.stars[R.st]=n;if(R.m==='gram')S.gram[R.st]=1}}
+if(['quiz','type','gram','sent','konj'].includes(R.m)){const n=pct>=1?3:pct>=.8?2:pct>=.6?1:0;if(n>(S.stars[R.st]||0))S.stars[R.st]=n;if(R.m==='gram')S.gram[R.st]=1}}
 if(R.m==='exam'&&R.qs)S.examLast={p:Math.round(pct*100),d:new Date().toLocaleDateString('de-DE')};
 R.xp+=bonus;R.bonus=bonus;award(R.xp);S.rounds++;R.newB=checkBadges();save();R.done=true;render()}
 function award(x){touchDay();S.xp+=x;S.today+=x;const t=today();S.days=S.days||{};S.days[t]=(S.days[t]||0)+x;const k=Object.keys(S.days).sort();while(k.length>150)delete S.days[k.shift()];seenNow()}
@@ -348,7 +377,7 @@ const msg=R.m==='pairs'?`Alle Paare gefunden in ${R.secs} Sekunden mit ${R.err} 
 return topbar()+`<div class="wrap game"><div class="card pop" style="text-align:center"><h1>${R.ok/tot>=.8?'Bravo !':R.ok/tot>=.5?'Bien joué !':'Continue comme ça !'}</h1>
 <p style="font-size:20px">${esc(msg)}</p><p class="f" style="font-size:34px;color:var(--blue)">+${R.xp} XP</p>
 ${R.bonus?'<p><b>Bonus +30 XP für eine Runde ohne Fehler!</b></p>':''}
-${['quiz','type','gram','sent'].includes(R.m)?`<p>Station: ${starsHtml(S.stars[R.st]||0)}</p>`:''}
+${['quiz','type','gram','sent','konj'].includes(R.m)?`<p>Station: ${starsHtml(S.stars[R.st]||0)}</p>`:''}
 ${R.newB&&R.newB.length?`<p><b>Neues Abzeichen: ${esc(R.newB.join(', '))}</b></p>`:''}</div>
 ${R.m==='exam'?examRes():''}
 ${R.wrong&&R.wrong.length?`<div class="card sec"><h3>Das üben wir nochmal</h3><ul class="list">${R.wrong.map(q=>`<li>${esc(q.prompt)} → <b>${esc(q.answer.split('|')[0])}</b></li>`).join('')}</ul></div>`:''}
@@ -384,10 +413,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
 if(a==='home'){view='home';R=null;render();window.scrollTo(0,0)}
 else if(a==='st'){cur=+b.dataset.i;view='station';render();window.scrollTo(0,0)}
 else if(a==='play'){lastM=b.dataset.m;view='game';start(lastM)}
-else if(a==='mission'||a==='errors'||a==='exam'){lastM=a;view='game';start(a)}
+else if(a==='mission'||a==='errors'||a==='exam'||a==='konjall'){lastM=a;view='game';start(a)}
 else if(a==='go'){R.intro=false;render()}
 else if(a==='again'){view='game';start(lastM)}
-else if(a==='quit'){view=['mission','errors','exam'].includes(lastM)?'home':'station';R=null;render()}
+else if(a==='quit'){view=['mission','errors','exam','konjall'].includes(lastM)?'home':'station';R=null;render()}
 else if(a==='say')say(b.dataset.t);
 else if(a==='pick')answer(b.dataset.t);
 else if(a==='skip')answer('');

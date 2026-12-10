@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eltern-Übersicht</title>
 <meta name="robots" content="noindex">
-<script src="content.js"></script>
+<script src="content.js?v=20261210a"></script>
 <script src="config.js"></script>
 <script type="module" src="fb.js"></script>
 <style>
@@ -68,6 +68,7 @@ return `<h1>${esc(S.name||'Ohne Namen')}</h1><p class="mute" style="margin:4px 0
 <div class="k"><span>Tage am Stück</span><b>${streak}</b><span>${act7} von 7 Tagen geübt</span></div>
 <div class="k"><span>XP diese Woche</span><b>${week}</b><span>gesamt ${xp} XP</span></div>
 <div class="k"><span>Wörter sicher</span><b>${Object.keys(box).filter(k=>k[0]==='v'&&box[k]>=3).length}</b><span>von ${ST.reduce((a,s)=>a+s.v.length,0)} · ${Object.keys(S.badges||{}).length} Abzeichen</span></div>
+<div class="k"><span>Verbformen sicher</span><b>${Object.keys(box).filter(k=>k[0]==='k'&&box[k]>=3).length}</b><span>von ${(window.VB||[]).length*12} · Grammatik sicher: ${Object.keys(box).filter(k=>k[0]==='g'&&box[k]>=3).length}</span></div>
 <div class="k"><span>Probe-Klassenarbeit</span><b>${S.examLast?S.examLast.p+' %':'–'}</b><span>${S.examLast?'zuletzt am '+esc(S.examLast.d):'noch nicht gemacht'}${S.exam?' · Arbeit am '+esc(S.exam.split('-').reverse().join('.')):''}</span></div>
 <div class="k"><span>Heute fällig</span><b>${Object.keys(S.due||{}).filter(k=>S.due[k]<=new Date().toISOString().slice(0,10)).length}</b><span>Wiederholungen offen</span></div></div>
 <div class="card"><h2>Übungskalender (letzte 4 Wochen)</h2><div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div></div>
