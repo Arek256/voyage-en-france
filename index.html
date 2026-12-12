@@ -318,11 +318,20 @@ function judge(alts){const it=R.items[R.i],T=stk(it.f);let best={sc:-1};
  S.pron=S.pron||{ok:0,tries:0};S.pron.tries++;S.pron.last=Date.now();
  if(ok&&!R.done1){R.done1=true;R.ok++;R.xp+=10;S.pron.ok++}save();render()}
 function listen(){if(!SR){R.noSR=true;return render()}try{speechSynthesis.cancel()}catch(e){}
- let got=false;const r=new SR();r.lang='fr-FR';r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
- r.onresult=e=>{got=true;const res=e.results[0],alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript);judge(alts)};
- r.onerror=e=>{if(!R)return;R.listening=false;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){R.noSR=true;R.srErr=e.error}else R.msg=e.error==='no-speech'?'Ich habe nichts gehört. Tippe aufs Mikrofon und sprich gleich los.':'Das hat nicht geklappt. Versuch es nochmal.';render()};
- r.onend=()=>{if(R&&R.listening&&!got){R.listening=false;R.msg=R.msg||'Ich habe nichts gehört. Tippe aufs Mikrofon und sprich gleich los.';render()}};
- R.msg='';R.res=null;R.listening=true;render();try{r.start();setTimeout(()=>{try{r.stop()}catch(e){}},9000)}catch(e){R.listening=false;R.noSR=true;render()}}
+ /* iPad/Safari: liefert oft nur Zwischenergebnisse oder beendet ohne Endergebnis -> alles mitschreiben und am Ende auswerten */
+ let alts=[],done=false,quiet=null;const r=new SR();r.lang='fr-FR';r.interimResults=true;r.continuous=true;r.maxAlternatives=5;
+ const finish=why=>{if(done||!R||R.rec!==r)return;done=true;clearTimeout(quiet);clearTimeout(R.recT);R.rec=null;try{r.stop()}catch(e){}
+  if(alts.length&&alts.some(t=>t.trim()))return judge(alts);
+  R.listening=false;R.msg='Ich habe nichts gehört. Tippe aufs Mikrofon, warte kurz und sprich dann deutlich.';R.dbg=why;render()};
+ r.onresult=e=>{const list=[];for(let i=0;i<e.results.length;i++){const res=e.results[i];list.push(res[0].transcript)}
+  const full=list.join(' ').trim();const last=e.results[e.results.length-1],more=[];for(let k=0;k<last.length;k++)more.push(last[k].transcript);
+  alts=[full,...more].filter(Boolean);R.heardNow=full;const h=document.getElementById('heardnow');if(h)h.textContent=full?'„'+full+'“':'';
+  clearTimeout(quiet);quiet=setTimeout(()=>finish('pause'),1400)};
+ r.onerror=e=>{if(!R||done)return;R.dbg=e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){done=true;R.listening=false;R.noSR=true;R.srErr=e.error;render()}else finish(e.error)};
+ r.onend=()=>finish('end');
+ R.msg='';R.res=null;R.dbg='';R.heardNow='';R.listening=true;R.rec=r;render();
+ try{r.start();R.recT=setTimeout(()=>finish('timeout'),10000)}catch(e){R.listening=false;R.noSR=true;R.srErr='start';render()}}
+function stopListen(){if(R&&R.rec){try{R.rec.stop()}catch(e){}}}
 function speakView(){const it=R.items[R.i];if(!it){R.qs=null;R.wrong=[];R.bonus=0;award(R.xp);S.rounds++;R.newB=checkBadges();save();R.done=true;return resultView()}
  const r=R.res,T=stk(it.f);
  return topbar()+`<div class="wrap game"><div class="row" style="margin:0;justify-content:space-between"><button class="btn ghost" data-a="quit">Abbrechen</button><span class="mute">Satz ${R.i+1} von ${R.items.length} · +${R.xp} XP</span></div>
@@ -331,8 +340,8 @@ function speakView(){const it=R.items[R.i];if(!it){R.qs=null;R.wrong=[];R.bonus=
 <div class="row">${hear(it.f,1)}</div>
 ${R.noSR?`<div class="fb no">${R.srErr==='not-allowed'?'Das Mikrofon ist für diese Seite nicht erlaubt. Du kannst es in den Safari-Einstellungen für diese Website freigeben.':'Die Spracherkennung ist auf diesem Gerät nicht verfügbar (z. B. sind Siri und Diktieren ausgeschaltet oder von der Schule gesperrt).'} Du kannst trotzdem üben: anhören, laut nachsprechen und selbst bewerten.</div>
 <div class="row"><button class="btn" data-a="selfok">Klang gut</button><button class="btn ghost" data-a="slow" data-t="${esc(it.f)}">Nochmal langsam anhören</button></div>`
-:`<div class="row"><button class="big mic ${R.listening?'on':''}" data-a="mic" ${R.listening?'disabled':''}>${R.listening?'Ich höre zu … sprich jetzt':'🎤 Sprechen'}</button></div>`}
-${R.msg?`<div class="fb no">${esc(R.msg)}</div>`:''}
+:`<div class="row">${R.listening?`<button class="big mic on" data-a="micstop">Ich höre zu … sprich jetzt<br><small style="font-size:15px">Tippen, wenn du fertig bist</small></button>`:`<button class="big mic" data-a="mic">🎤 Sprechen</button>`}</div>${R.listening?'<p class="mute" id="heardnow" style="margin:6px 0 0"></p>':''}`}
+${R.msg?`<div class="fb no">${esc(R.msg)}${R.dbg?`<div class="mute" style="font-size:12px;font-weight:600;margin-top:4px">Technik-Info: ${esc(R.dbg)}</div>`:''}</div>`:''}
 ${r?`<div class="fb ${r.ok?'ok':'no'} pop">${r.ok?['Très bien prononcé !','Super !','Parfait !'][R.tries%3]:'Noch nicht ganz.'}
 <div style="margin-top:6px;font-size:18px">${T.map((w,k)=>`<span style="font-weight:700;color:${r.hit&&r.hit[k]?'var(--green,#17a865)':'var(--red,#d93b30)'}">${esc(w)}</span>${w.endsWith("'")?'':' '}`).join('')}</div>
 <div class="mute" style="font-size:14px;margin-top:4px">Verstanden wurde: „${esc(r.heard||'')}“</div>
@@ -378,7 +387,7 @@ else{R.wrong.push(q);if(q.type==='type'&&!g.note)R.ans.note=diag(q.answer,given)
 say(q.say);save();render();
 if(g.ok&&q.type==='mc'&&R.m!=='exam')setTimeout(()=>{if(R&&R.ans&&R.qs[R.i]===q)next()},900)}
 function next(){R.i++;R.ans=null;if(R.i>=R.qs.length)finish();else render()}
-function a2next(){R.i++;R.tries=0;R.res=null;R.msg='';R.done1=false;render();const it=R.items[R.i];if(it)say(it.f)}
+function a2next(){if(R.rec){const r=R.rec;R.rec=null;try{r.abort()}catch(e){}}clearTimeout(R.recT);R.listening=false;R.i++;R.tries=0;R.res=null;R.msg='';R.done1=false;render();const it=R.items[R.i];if(it)say(it.f)}
 function finish(){
 const tot=R.qs?R.qs.length:0,pct=tot?R.ok/tot:1;let bonus=0;
 if(R.qs){if(R.wrong.length===0&&tot>=5){bonus=30;S.perfect++}
@@ -469,10 +478,11 @@ else if(a==='play'){lastM=b.dataset.m;view='game';start(lastM)}
 else if(a==='mission'||a==='errors'||a==='exam'||a==='konjall'||a==='speakall'){lastM=a;view='game';start(a)}
 else if(a==='go'){R.intro=false;render()}
 else if(a==='again'){view='game';start(lastM)}
-else if(a==='quit'){view=['mission','errors','exam','konjall','speakall'].includes(lastM)?'home':'station';R=null;render()}
+else if(a==='quit'){if(R&&R.rec){const r=R.rec;R.rec=null;try{r.abort()}catch(e){}}view=['mission','errors','exam','konjall','speakall'].includes(lastM)?'home':'station';R=null;render()}
 else if(a==='say')say(b.dataset.t,.85,true);
 else if(a==='slow')say(b.dataset.t,.55,true);
 else if(a==='mic')listen();
+else if(a==='micstop')stopListen();
 else if(a==='selfok'){if(!R.done1){R.done1=true;R.ok++;R.xp+=5;S.pron=S.pron||{ok:0,tries:0};S.pron.ok++;S.pron.tries++;S.pron.last=Date.now();save()}a2next()}
 else if(a==='snext')a2next();
 else if(a==='pick')answer(b.dataset.t);
