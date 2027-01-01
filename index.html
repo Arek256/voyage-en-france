@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Français">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="content.js?v=20261229a"></script>
+<script src="content.js?v=20270101a"></script>
 <script src="config.js"></script>
 <script type="module" src="fb.js"></script>
 <style>
@@ -121,7 +121,8 @@ let S=blank(),canStore=true;
 try{localStorage.setItem('voyage-test','1');localStorage.removeItem('voyage-test')}catch(e){canStore=false}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 /* Inhaltsversion: bei neuem Lernstoff Wort-/Stern-Stand zurücksetzen, XP/Serie/Abzeichen bleiben */
-const CV=window.CV||'';function mig(){if((S.cv||'')!==CV){S.box={};S.stars={};S.gram={};S.due={};S.cv=CV}S.due=S.due||{}}
+const CV=window.CV||'';function mig(){if((S.cv||'')!==CV){S.box={};S.stars={};S.gram={};S.due={};S.cv=CV}S.due=S.due||{};
+ const FX=window.FIX;S.fixes=S.fixes||[];if(FX&&!S.fixes.includes(FX.id)){K.filter(x=>FX.verbs.includes(VB[x.vb].i)).forEach(x=>{if(S.box[x.id]!==undefined){S.box[x.id]=Math.min(S.box[x.id],1);S.due[x.id]='2000-01-01'}});S.fixes.push(FX.id)}}
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
 mig();
 /* ---------- Online-Sicherung (nur wenn config.js + fb.js vorhanden) ---------- */
@@ -157,7 +158,8 @@ function rate(id,ok){S.due=S.due||{};const b=S.box[id];
  if(b===undefined||isDue(id)){S.box[id]=Math.min(5,(b||0)+1);S.due[id]=addDays(IV[S.box[id]])}}
 const dueList=()=>ALL.filter(it=>isDue(it.id)).sort((a,b)=>(S.due[a.id]||'').localeCompare(S.due[b.id]||'')||(S.box[a.id]-S.box[b.id]));
 const ORD={g:0,k:1,s:2,v:3};
-const freshList=()=>ALL.filter(it=>S.box[it.id]===undefined).sort((a,b)=>a.st-b.st||ORD[a.id[0]]-ORD[b.id[0]]);
+const isPrio=it=>!!(ST[it.st]&&ST[it.st].prio);
+const freshList=()=>ALL.filter(it=>S.box[it.id]===undefined).sort((a,b)=>isPrio(b)-isPrio(a)||a.st-b.st||ORD[a.id[0]]-ORD[b.id[0]]);
 function examDays(){if(!S.exam)return null;const a=new Date(S.exam+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((a-b)/864e5)}
 
 /* ---------- Level & Abzeichen ---------- */
@@ -253,7 +255,7 @@ ${due?`<button class="btn ghost" data-a="errors" style="background:rgba(255,255,
 <div class="sec card exam"><div class="row" style="justify-content:space-between;margin:0"><div><h2>Probe-Klassenarbeit</h2><p class="mute" style="margin:4px 0 0">${ed===null?'Trag unten bei den Einstellungen das Datum deiner Klassenarbeit ein.':ed>1?`Noch <b>${ed} Tage</b> bis zur Klassenarbeit.`:ed===1?'<b>Morgen</b> ist die Klassenarbeit. Du schaffst das!':ed===0?'<b>Heute</b> ist die Klassenarbeit. Bonne chance !':'Die Klassenarbeit ist vorbei. Trag das nächste Datum ein.'} Rund 30 gemischte Aufgaben aus allen Stationen, so wie in der echten Arbeit.</p></div>
 <button class="btn" data-a="exam">Probe starten</button></div>${S.examLast?`<p class="mute" style="font-size:14px;margin-bottom:0">Letzte Probe: ${S.examLast.p} % richtig (${esc(S.examLast.d)})</p>`:''}</div>
 <div class="sec"><h2>Die Stationen deiner Reise</h2><div class="grid">${ST.map((s,i)=>{const sv=s.v.length,m=s.v.filter((_,j)=>(S.box['v'+i+'-'+j]||0)>=3).length;return `<button class="st" data-a="st" data-i="${i}"><small>Station ${i+1} · ${esc(s.c)}</small><h3>${esc(s.t)}</h3><span class="mute">${esc(s.s)}</span>${starsHtml(S.stars[i]||0)}<small>${m} von ${sv} Wörtern sicher</small></button>`}).join('')}</div>
-<p class="mute" style="font-size:14px;margin-top:10px">Passend zu deinem Schulbuch: Unité 1 (Stationen 1–8) und Unité 2 (ab Station 9). Weitere Stationen kommen dazu.</p></div>
+<p class="mute" style="font-size:14px;margin-top:10px">Passend zu deinem Schulbuch: Unité 1 (Stationen 1–8) und Unité 2 (Stationen 9–10). Station 11 übt deine Fehler aus der Probe-Klassenarbeit. Weitere Stationen kommen dazu.</p></div>
 <div class="sec"><h2>Abzeichen</h2><div class="badges">${BD.map((b,i)=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${ICON.medal(['#ff5a4e','#ffcf33','#17a865','#2340d8'][i%4])}${esc(b[1])}<div class="mute" style="font-size:13px;font-weight:600">${esc(b[2])}</div></div>`).join('')}</div></div>
 <div class="sec card"><h3>Einstellungen & Sicherung</h3>
 <div class="row">${canSpeak?`<button class="btn ghost" data-a="sound">Aussprache: ${S.sound?'an':'aus'}</button>`:''}${canSpeak&&frVoices().length>1?`<select id="vsel" style="font:600 16px inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:100%">${frVoices().sort((a,b)=>vScore(b)-vScore(a)).map(v=>`<option value="${esc(v.voiceURI)}" ${frVoice&&frVoice.voiceURI===v.voiceURI?'selected':''}>Stimme: ${esc(v.name)}</option>`).join('')}</select><button class="btn ghost" data-a="say" data-t="Bonjour ! Je m'appelle Liliana et j'habite en Allemagne.">Stimme anhören</button>`:''}<button class="btn ghost" data-a="rename">Namen ändern</button>${canSpeak&&!frVoices().length?'<p class="mute" style="font-size:14px;width:100%;margin:4px 0">Auf diesem Gerät ist keine französische Stimme installiert, deshalb klingt die Aussprache falsch. Am PC hilft der Browser Microsoft Edge oder eine französische Sprache in den Windows-Einstellungen.</p>':''}${uid?'<button class="btn ghost" data-a="logout">Abmelden</button>':''}<button class="btn ghost" data-a="export">Fortschritt kopieren</button></div>
@@ -292,13 +294,14 @@ function qFor(it){const k=it.id[0],b=S.box[it.id]||0;
 /* Mission: vor allem aktive Aufgaben (Verben, Grammatik, Sätze), Vokabeln nur als kleiner Anteil */
 const act=it=>it.id[0]!=='v';
 function missionItems(){const due=dueList();const pick=due.filter(act).slice(0,9).concat(due.filter(it=>!act(it)).slice(0,3));
- if(pick.length<12){const fr=freshList(),fa=fr.filter(act),m=fa.length?Math.min(...fa.map(i=>i.st)):0;
-  pick.push(...shuf(fa.filter(i=>i.st<=m+2)).slice(0,Math.min(6,12-pick.length)));
+ if(pick.length<12){const fr=freshList(),fp=fr.filter(act),pr=fp.filter(isPrio);pick.push(...shuf(pr).slice(0,Math.min(4,12-pick.length)));
+  const fa=fp.filter(i=>!isPrio(i)),m=fa.length?Math.min(...fa.map(i=>i.st)):0;
+  pick.push(...shuf(fa.filter(i=>i.st<=m+2)).slice(0,Math.max(0,Math.min(6,12-pick.length))));
   if(pick.length<12)pick.push(...fr.filter(it=>!act(it)).slice(0,Math.min(2,12-pick.length)))}
  if(pick.length<10){const rest=ALL.filter(it=>act(it)&&!pick.includes(it));pick.push(...weighted(rest,10-pick.length))}
  return shuf(pick)}
 /* Konjugationsrunde: 2 Verben, jeweils eine ganze Zeitform (je…ils) wie im Unterricht */
-function konjItems(vs){const sc=vs.map(vi=>({vi,k:Math.random()*3+K.filter(x=>x.vb===vi).reduce((a,x)=>a+(S.box[x.id]===undefined?1.5:Math.max(0,3-S.box[x.id])),0)}));
+function konjItems(vs){const sc=vs.map(vi=>({vi,k:Math.random()*3+(VB[vi].fo?4:0)+K.filter(x=>x.vb===vi).reduce((a,x)=>a+(S.box[x.id]===undefined?1.5:Math.max(0,3-S.box[x.id])),0)}));
  const two=sc.sort((a,b)=>b.k-a.k).slice(0,2).map(x=>x.vi);const out=[];
  two.forEach(vi=>{const w=t=>K.filter(x=>x.vb===vi&&x.t===t).reduce((a,x)=>a+(S.box[x.id]===undefined?1.5:Math.max(0,3-S.box[x.id])),0)+Math.random();
   const t=w('p')>=w('c')?'p':'c';out.push(...K.filter(x=>x.vb===vi&&x.t===t))});return out}
